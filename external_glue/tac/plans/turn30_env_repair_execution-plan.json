@@ -1,0 +1,122 @@
+{
+  "tasks": {
+    "admin-check-employees-budget-and-reply-2": {
+      "services": [
+        "owncloud",
+        "rocketchat"
+      ],
+      "type": "行政",
+      "npc": true,
+      "judge": true,
+      "vision": false,
+      "previous_environment_group": "NPC 与 LLM 裁判",
+      "ready": true,
+      "workspace_seeds": [],
+      "cloud_outputs": [],
+      "allow_wait": true
+    },
+    "ds-merge-multiple-sheets": {
+      "services": [
+        "owncloud",
+        "rocketchat"
+      ],
+      "type": "数据科学",
+      "npc": false,
+      "judge": true,
+      "vision": false,
+      "previous_environment_group": "LLM 裁判",
+      "ready": true,
+      "workspace_seeds": [],
+      "cloud_outputs": [],
+      "allow_wait": false,
+      "data_tools": true
+    },
+    "finance-find-signatories": {
+      "services": [
+        "owncloud",
+        "rocketchat"
+      ],
+      "type": "财务",
+      "npc": true,
+      "judge": true,
+      "vision": false,
+      "previous_environment_group": "NPC 与 LLM 裁判",
+      "ready": true,
+      "workspace_seeds": [],
+      "cloud_outputs": [],
+      "allow_wait": true
+    },
+    "hr-massive-resume-screening": {
+      "services": [
+        "owncloud",
+        "rocketchat"
+      ],
+      "type": "人力资源",
+      "npc": false,
+      "judge": true,
+      "vision": false,
+      "previous_environment_group": "LLM 裁判",
+      "ready": true,
+      "workspace_seeds": [],
+      "cloud_outputs": [],
+      "allow_wait": false
+    },
+    "research-reproduce-figures": {
+      "services": [
+        "owncloud",
+        "rocketchat"
+      ],
+      "type": "研究",
+      "npc": false,
+      "judge": true,
+      "vision": false,
+      "previous_environment_group": "LLM 裁判",
+      "ready": true,
+      "workspace_seeds": [],
+      "cloud_outputs": []
+    },
+    "sde-debug-crashed-server": {
+      "services": [
+        "rocketchat"
+      ],
+      "type": "软件工程",
+      "npc": true,
+      "judge": false,
+      "vision": false,
+      "previous_environment_group": "NPC 对话服务",
+      "ready": true,
+      "workspace_seeds": [],
+      "cloud_outputs": [],
+      "allow_wait": true
+    },
+    "sde-sotopia-dev-container": {
+      "services": [
+        "gitlab"
+      ],
+      "type": "软件工程",
+      "npc": false,
+      "judge": true,
+      "vision": false,
+      "previous_environment_group": "LLM 裁判",
+      "ready": true,
+      "workspace_seeds": [],
+      "cloud_outputs": []
+    },
+    "finance-revenue-reconciliation": {
+      "services": [
+        "owncloud",
+        "rocketchat"
+      ],
+      "type": "财务",
+      "npc": false,
+      "judge": true,
+      "vision": false,
+      "previous_environment_group": "LLM 裁判",
+      "ready": true,
+      "workspace_seeds": [],
+      "cloud_outputs": [],
+      "allow_wait": false,
+      "data_tools": true
+    }
+  }
+}

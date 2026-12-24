@@ -1,0 +1,79 @@
+{
+  "port": 18086,
+  "version": "17.5.1",
+  "scope": "full_official_tac_gitlab_seed",
+  "seeded_projects": [
+    {
+      "id": 14,
+      "path": "root/streamlit"
+    },
+    {
+      "id": 13,
+      "path": "root/sotopia"
+    },
+    {
+      "id": 12,
+      "path": "root/risingwave"
+    },
+    {
+      "id": 11,
+      "path": "root/raft"
+    },
+    {
+      "id": 10,
+      "path": "root/opensearch"
+    },
+    {
+      "id": 9,
+      "path": "root/openhands"
+    },
+    {
+      "id": 8,
+      "path": "root/node-red"
+    },
+    {
+      "id": 7,
+      "path": "root/llama.cpp"
+    },
+    {
+      "id": 6,
+      "path": "root/janusgraph"
+    },
+    {
+      "id": 5,
+      "path": "root/copilot-arena-server"
+    },
+    {
+      "id": 4,
+      "path": "root/colly"
+    },
+    {
+      "id": 3,
+      "path": "root/bustub"
+    },
+    {
+      "id": 2,
+      "path": "root/api-server"
+    },
+    {
+      "id": 1,
+      "path": "root/doc"
+    }
+  ],
+  "api_scope": {
+    "inventory_status": 200,
+    "degraded": false,
+    "named_projects": {}
+  },
+  "smoke_checks": {
+    "openhands_issue_3797": true,
+    "root/risingwave_nonempty_repo": true,
+    "root/openhands_nonempty_repo": true,
+    "root/janusgraph_nonempty_repo": true
+  },
+  "baseline_reset_verified": true,
+  "authenticated_browser": true,
+  "mutation_reset_verified": true,
+  "endpoint_file": "/root/phr/outputs/m0-smoke/tac/qwen36-tac-turn30/services/gitlab/gitlab-service.json",
+  "image_digest": "sha256:6c61011c225953f3c081eb44e5ba80068489f31289aeb31ccf621c3df024142e"
+}

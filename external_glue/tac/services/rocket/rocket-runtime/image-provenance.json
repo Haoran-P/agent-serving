@@ -1,0 +1,100 @@
+{
+  "official_release": "5.3.0",
+  "registry_publisher": "https://hub.docker.com/v2/repositories/rocketchat/rocket.chat/tags/5.3.0",
+  "original_benchmark_image": "registry.rocket.chat/rocketchat/rocket.chat:5.3.0",
+  "repository": "rocketchat/rocket.chat",
+  "platform_manifest": "sha256:55e17e7ee850c0757c66b53bd0adf49bcea349fb985f4bec2cdcf8c7a7276ec4",
+  "mirrors": [
+    "https://mirror.gcr.io/v2/rocketchat/rocket.chat",
+    "https://docker.1ms.run/v2/rocketchat/rocket.chat"
+  ],
+  "verified_layers": [
+    {
+      "mediaType": "application/vnd.oci.image.config.v1+json",
+      "size": 9294,
+      "digest": "sha256:fabc7f5c88e255157b5112bf8d69c811ae82ec4df993439ecd8a83ebfcc2ae2e"
+    },
+    {
+      "mediaType": "application/vnd.oci.image.layer.v1.tar+gzip",
+      "size": 31379408,
+      "digest": "sha256:b85a868b505ffd0342a37e6a3b1c49f7c71878afe569a807e6238ef08252fcb7"
+    },
+    {
+      "mediaType": "application/vnd.oci.image.layer.v1.tar+gzip",
+      "size": 4179,
+      "digest": "sha256:4bc2eda9354f6e7f401430bcb0bae9de961a094e1ded50b1abfc062ee9013672"
+    },
+    {
+      "mediaType": "application/vnd.oci.image.layer.v1.tar+gzip",
+      "size": 36044658,
+      "digest": "sha256:14d2b3b5c1e58bd8833e26e36ecbc004f7b3231eadcffbe80201cebabe188bcb"
+    },
+    {
+      "mediaType": "application/vnd.oci.image.layer.v1.tar+gzip",
+      "size": 2785358,
+      "digest": "sha256:a031c4b799483ff1c8ce90c019e7d4f69825c19d53cb6ee8720622e6f702c910"
+    },
+    {
+      "mediaType": "application/vnd.oci.image.layer.v1.tar+gzip",
+      "size": 452,
+      "digest": "sha256:508f7e9b7b1750c25c33cf8bb5f859e15e99448d994d29b0b4cd6a25f0f60b76"
+    },
+    {
+      "mediaType": "application/vnd.oci.image.layer.v1.tar+gzip",
+      "size": 17247899,
+      "digest": "sha256:8cd91198b97429d2f94129900c4070aff29c666054e975dfaa7b59f0d634a394"
+    },
+    {
+      "mediaType": "application/vnd.oci.image.layer.v1.tar+gzip",
+      "size": 222306998,
+      "digest": "sha256:d449f59522f420bd0964067587dcefd529a66fdc46743cc8db012f72635b3012"
+    },
+    {
+      "mediaType": "application/vnd.oci.image.layer.v1.tar+gzip",
+      "size": 9570865,
+      "digest": "sha256:de9f14e5a1a451143a18c1110e2c47e0f3f25de064337f9781d2c1900423f54d"
+    },
+    {
+      "mediaType": "application/vnd.oci.image.layer.v1.tar+gzip",
+      "size": 32,
+      "digest": "sha256:4f4fb700ef54461cfa02571ae0db9a0dc1e0cdb5577484a6d75e68dc38e8acc1"
+    }
+  ],
+  "config": {
+    "User": "rocketchat",
+    "ExposedPorts": {
+      "3000/tcp": {}
+    },
+    "Env": [
+      "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+      "NODE_VERSION=14.19.3",
+      "YARN_VERSION=1.22.19",
+      "DEPLOY_METHOD=docker",
+      "NODE_ENV=production",
+      "MONGO_URL=mongodb://mongo:27017/rocketchat",
+      "HOME=/tmp",
+      "PORT=3000",
+      "ROOT_URL=http://localhost:3000",
+      "Accounts_AvatarStorePath=/app/uploads"
+    ],
+    "Entrypoint": [
+      "docker-entrypoint.sh"
+    ],
+    "Cmd": [
+      "node",
+      "main.js"
+    ],
+    "Volumes": {
+      "/app/uploads": {}
+    },
+    "WorkingDir": "/app/bundle",
+    "Labels": {
+      "com.docker.compose.project": "rocketchat",
+      "com.docker.compose.service": "rocketchat",
+      "com.docker.compose.version": "2.11.2",
+      "maintainer": "buildmaster@rocket.chat"
+    },
+    "ArgsEscaped": true,
+    "OnBuild": null
+  }
+}
