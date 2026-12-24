@@ -1,0 +1,597 @@
+{
+  "version": "1.4-clarified",
+  "date": "2026-11-11",
+  "status": "design_only_pending_native_workflow_pilot",
+  "all_numeric_parameters_author_selected": true,
+  "mixture_unit": "background_complete_task_count_percent",
+  "shared": {
+    "reference": "same_frozen_reference_system_per_profile",
+    "high_rate_fraction": 0.85,
+    "background_urgent_fraction": 0.15,
+    "seeds": [
+      17,
+      29,
+      43
+    ],
+    "task_arrivals": "poisson",
+    "internal_requests": "dependency_driven",
+    "fixed_absolute_stream_across_systems": true,
+    "common_batch": {
+      "count": 4,
+      "width_seconds": 5,
+      "roles": [
+        "short_complete_bfcl_multi_turn_A",
+        "short_complete_bfcl_multi_turn_B",
+        "medium_complete_bfcl_multi_turn",
+        "long_complete_swe_repair"
+      ],
+      "role_duration_requires_measurement": true,
+      "same_task_ids_across_profiles": true
+    },
+    "priority_pair_changes_only_priority": true,
+    "time_windows": "inherit v1.0 common-pool W/H/t*; freeze after pilot; disclose run hours"
+  },
+  "profiles": [
+    {
+      "id": "M0",
+      "name": "企业综合混合",
+      "conditional": false,
+      "mix": {
+        "swe": 25,
+        "tac": 25,
+        "bfcl_multi_turn_short_complete": 15,
+        "bfcl_multi_turn": 5,
+        "bfcl_web_search": 5,
+        "tau_text": 15,
+        "sab": 10
+      },
+      "targets": [
+        "mixed_resource_pressure",
+        "task_fairness",
+        "phase_transitions"
+      ],
+      "reference_capacity_tasks_per_minute": null,
+      "task_ids": null,
+      "observed_bottleneck": null
+    },
+    {
+      "id": "M1",
+      "name": "大输入处理",
+      "conditional": false,
+      "mix": {
+        "bfcl_multi_turn_long_context": 40,
+        "swe_new_input_heavy": 30,
+        "tac_document_retrieval": 20,
+        "bfcl_multi_turn_short_complete": 10
+      },
+      "targets": [
+        "prefill_pressure",
+        "compute_candidate",
+        "prefill_decode_interference"
+      ],
+      "reference_capacity_tasks_per_minute": null,
+      "task_ids": null,
+      "observed_bottleneck": null
+    },
+    {
+      "id": "M2",
+      "name": "持续生成",
+      "conditional": false,
+      "mix": {
+        "swe_generation_heavy": 50,
+        "sab_generation_heavy": 40,
+        "bfcl_multi_turn_short_complete": 10
+      },
+      "targets": [
+        "decode_pressure",
+        "gpu_memory_bandwidth_candidate"
+      ],
+      "reference_capacity_tasks_per_minute": null,
+      "task_ids": null,
+      "observed_bottleneck": null
+    },
+    {
+      "id": "M3",
+      "name": "大 KV、增长与暂停续接",
+      "conditional": false,
+      "mix": {
+        "swe_kv_growth": 40,
+        "bfcl_multi_turn_long_context": 25,
+        "tac_multistep_large_context": 25,
+        "bfcl_multi_turn_short_complete": 10
+      },
+      "targets": [
+        "kv_capacity",
+        "retention_eviction_recompute",
+        "resume_latency"
+      ],
+      "reference_capacity_tasks_per_minute": null,
+      "task_ids": null,
+      "observed_bottleneck": null
+    },
+    {
+      "id": "M4",
+      "name": "工具等待与计算互补",
+      "conditional": false,
+      "mix": {
+        "bfcl_web_search": 30,
+        "tau_text": 25,
+        "swe_tool_wait_heavy": 25,
+        "sab_model_work_heavy": 20
+      },
+      "targets": [
+        "dependency_wait",
+        "tool_queue",
+        "compute_wait_complementarity"
+      ],
+      "not_automatically_bound": true,
+      "reference_capacity_tasks_per_minute": null,
+      "task_ids": null,
+      "observed_bottleneck": null
+    },
+    {
+      "id": "M5",
+      "name": "短程序与高调用率",
+      "conditional": false,
+      "mix": {
+        "bfcl_multi_turn_short_complete": 60,
+        "bfcl_multi_turn_short_calls": 30,
+        "swe": 10
+      },
+      "targets": [
+        "runtime_control_plane_cpu_candidate",
+        "high_call_rate",
+        "short_task_fairness"
+      ],
+      "reference_capacity_tasks_per_minute": null,
+      "task_ids": null,
+      "observed_bottleneck": null,
+      "sampling_note": "Short-complete and short-per-call pools must be disjoint by original task ID. All tasks remain complete."
+    },
+    {
+      "id": "M6",
+      "name": "分支展开与汇合",
+      "conditional": false,
+      "mix": {
+        "hotpotqa_lats_mcts": 40,
+        "bfcl_multi_turn_serial": 30,
+        "swe": 20,
+        "bfcl_multi_turn_short_complete": 10
+      },
+      "targets": [
+        "internal_request_bursts",
+        "program_request_fairness",
+        "critical_path",
+        "shared_prefix"
+      ],
+      "requires_actual_concurrency_verification": true,
+      "reference_capacity_tasks_per_minute": null,
+      "task_ids": null,
+      "observed_bottleneck": null,
+      "sampling_note": "40% HotpotQA+existing LATS supplies candidate LLM branching; 30% BFCL multi-turn is a serial task control, replacing retired executable parallel source."
+    },
+    {
+      "id": "M7",
+      "name": "本机工具 CPU",
+      "conditional": true,
+      "condition": "tools_colocated_and_meaningful_cpu_demand",
+      "mix": {
+        "swe_tests_compile": 40,
+        "sab_cpu_processing": 30,
+        "tac_cpu_file_processing": 20,
+        "bfcl_multi_turn_short_complete": 10
+      },
+      "targets": [
+        "tool_cpu",
+        "tool_serving_cpu_interference"
+      ],
+      "reference_capacity_tasks_per_minute": null,
+      "task_ids": null,
+      "observed_bottleneck": null
+    },
+    {
+      "id": "M8",
+      "name": "本地存储 I/O",
+      "conditional": true,
+      "condition": "actual_local_storage_path_and_meaningful_io_demand",
+      "mix": {
+        "tac_file_spreadsheet": 40,
+        "sab_data_io": 30,
+        "swe_repository_io": 20,
+        "bfcl_multi_turn_short_complete": 10
+      },
+      "targets": [
+        "storage_throughput",
+        "storage_iops",
+        "page_cache_effects"
+      ],
+      "reference_capacity_tasks_per_minute": null,
+      "task_ids": null,
+      "observed_bottleneck": null
+    }
+  ],
+  "core_configurations": [
+    {
+      "id": "M0_high_base",
+      "profile": "M0",
+      "load_fraction": 0.85,
+      "event": "none"
+    },
+    {
+      "id": "M1_high_base",
+      "profile": "M1",
+      "load_fraction": 0.85,
+      "event": "none"
+    },
+    {
+      "id": "M2_high_base",
+      "profile": "M2",
+      "load_fraction": 0.85,
+      "event": "none"
+    },
+    {
+      "id": "M3_high_base",
+      "profile": "M3",
+      "load_fraction": 0.85,
+      "event": "none"
+    },
+    {
+      "id": "M4_high_base",
+      "profile": "M4",
+      "load_fraction": 0.85,
+      "event": "none"
+    },
+    {
+      "id": "M5_high_base",
+      "profile": "M5",
+      "load_fraction": 0.85,
+      "event": "none"
+    },
+    {
+      "id": "M6_high_base",
+      "profile": "M6",
+      "load_fraction": 0.85,
+      "event": "none"
+    },
+    {
+      "id": "M0_light_base",
+      "profile": "M0",
+      "load_fraction": 0.5,
+      "event": "none"
+    },
+    {
+      "id": "M1_batch_ordinary",
+      "profile": "M1",
+      "load_fraction": 0.85,
+      "event": "common_four_task_batch",
+      "event_priority": "ordinary",
+      "event_width_seconds": 5
+    },
+    {
+      "id": "M1_batch_urgent",
+      "profile": "M1",
+      "load_fraction": 0.85,
+      "event": "common_four_task_batch",
+      "event_priority": "urgent",
+      "event_width_seconds": 5
+    },
+    {
+      "id": "M3_batch_ordinary",
+      "profile": "M3",
+      "load_fraction": 0.85,
+      "event": "common_four_task_batch",
+      "event_priority": "ordinary",
+      "event_width_seconds": 5
+    },
+    {
+      "id": "M3_batch_urgent",
+      "profile": "M3",
+      "load_fraction": 0.85,
+      "event": "common_four_task_batch",
+      "event_priority": "urgent",
+      "event_width_seconds": 5
+    },
+    {
+      "id": "M6_batch_ordinary",
+      "profile": "M6",
+      "load_fraction": 0.85,
+      "event": "common_four_task_batch",
+      "event_priority": "ordinary",
+      "event_width_seconds": 5
+    },
+    {
+      "id": "M6_batch_urgent",
+      "profile": "M6",
+      "load_fraction": 0.85,
+      "event": "common_four_task_batch",
+      "event_priority": "urgent",
+      "event_width_seconds": 5
+    }
+  ],
+  "colocated_tool_extensions": [
+    {
+      "id": "M7_high_base",
+      "profile": "M7",
+      "load_fraction": 0.85,
+      "event": "none"
+    },
+    {
+      "id": "M8_high_base",
+      "profile": "M8",
+      "load_fraction": 0.85,
+      "event": "none"
+    }
+  ],
+  "arrival_extensions": [
+    {
+      "id": "M3_batch_urgent_spread",
+      "profile": "M3",
+      "load_fraction": 0.85,
+      "event": "common_four_task_batch",
+      "event_priority": "urgent",
+      "event_width_seconds": 600,
+      "paired_with": "M3_batch_urgent"
+    },
+    {
+      "id": "M3_repeat_ordinary",
+      "profile": "M3",
+      "load_fraction": 0.85,
+      "event": "six_task_repeated_sequence",
+      "event_priority": "ordinary",
+      "relative_offsets_seconds": [
+        0,
+        120,
+        600
+      ],
+      "group_sizes": [
+        1,
+        4,
+        1
+      ],
+      "group_width_seconds": 5,
+      "same_six_task_ids_between_priority_variants": true,
+      "isolates_irregularity": false
+    },
+    {
+      "id": "M3_repeat_urgent",
+      "profile": "M3",
+      "load_fraction": 0.85,
+      "event": "six_task_repeated_sequence",
+      "event_priority": "urgent",
+      "relative_offsets_seconds": [
+        0,
+        120,
+        600
+      ],
+      "group_sizes": [
+        1,
+        4,
+        1
+      ],
+      "group_width_seconds": 5,
+      "same_six_task_ids_between_priority_variants": true,
+      "isolates_irregularity": false
+    }
+  ],
+  "counts": {
+    "core_profiles": 7,
+    "conditional_tool_profiles": 2,
+    "core_configs": 14,
+    "core_plus_tools": 16,
+    "core_plus_tools_plus_arrival_extensions": 19,
+    "main_runs_per_system_at_three_seeds": {
+      "core": 42,
+      "core_plus_tools": 48,
+      "core_plus_tools_plus_arrival_extensions": 57
+    },
+    "excludes": [
+      "isolation_collection",
+      "capacity_calibration",
+      "resource_diagnostics",
+      "batch_feasibility_checks"
+    ]
+  },
+  "conditional_diagnostics": [
+    {
+      "resource": "host_ram_capacity",
+      "reuse": [
+        "M7",
+        "M8",
+        "M3_with_offload"
+      ],
+      "requires": "measured_working_set_pressure"
+    },
+    {
+      "resource": "kv_transfer_link",
+      "reuse": [
+        "M3"
+      ],
+      "requires": "offload_enabled"
+    },
+    {
+      "resource": "inter_gpu_communication",
+      "reuse": [
+        "M2",
+        "M6"
+      ],
+      "requires": "multiple_gpus_and_actual_communication_path"
+    },
+    {
+      "resource": "tool_service_capacity",
+      "reuse": [
+        "M4"
+      ],
+      "requires": "actual_tool_queue_concurrency_or_quota"
+    },
+    {
+      "resource": "prefix_reuse_churn_compaction",
+      "reuse": [
+        "M3",
+        "M4",
+        "M6"
+      ],
+      "requires": "verified_prefix_or_session_relationship"
+    },
+    {
+      "resource": "failure_cancel_cleanup",
+      "reuse": [
+        "M0",
+        "M3"
+      ],
+      "requires": "separate_correctness_or_recovery_protocol"
+    }
+  ],
+  "additional_suite_preserved": [
+    "HLE_ToolOrchestra",
+    "ShareGPT",
+    "OSWorld",
+    "other_frozen_SWE_harness_variants"
+  ],
+  "limitations": [
+    "Ratios are not measured SME shares or resource shares.",
+    "No profile is a confirmed bound before measurement.",
+    "TAC and tau text are new candidates pending adapter and evaluator validation.",
+    "Internal concurrency must be verified; parallel tools differ from parallel LLM branches.",
+    "Primary matrix does not isolate all interactions.",
+    "Three seeds and four-task batches cannot establish stable insertion-task P99.",
+    "Detailed profiling must not contaminate formal SLO timing.",
+    "Actual capacity, task IDs, hardware, versions and runtime cost remain to be determined.",
+    "Short per-call length does not establish short whole-task duration. No custom fanout, feedback loop, verifier, padding or truncation is introduced.",
+    "Native short-task feasibility and real tool/LLM concurrency remain unverified; retired single-turn Exec tasks are not silently reimplemented."
+  ],
+  "custom_task_adaptation_allowed": false,
+  "business_scenarios": [
+    {
+      "id": "M0",
+      "title": "企业综合混合",
+      "example": "开发、客服和运营共用一台 agent 服务器：有人修复仓库问题，有人查询业务状态，也有人整理资料、执行分析。",
+      "mechanism": "短查询与长流程并存，模型、工具及缓存需求随时间交替；用于观察综合完成表现和公平性。",
+      "boundary": "这是覆盖型综合参照，不假定所有小企业都有相同比例的专业分析或客服任务。"
+    },
+    {
+      "id": "M1",
+      "title": "大输入处理",
+      "example": "文档密集的咨询、项目交付或知识管理团队，在会议前集中核对项目材料、规范和长篇记录；研发团队也可能集中读取较大的代码变更。",
+      "mechanism": "多个任务同时带来较多新增输入，形成 prefill 压力，并干扰正在生成的任务。",
+      "boundary": "已有前缀复用会改变实际 prefill；文档长不等于已经计算受限。仍运行选定原任务，不新造合同审阅题。"
+    },
+    {
+      "id": "M2",
+      "title": "持续生成",
+      "example": "软件团队同时处理多个补丁；数据分析团队并行开发分析程序。部分任务反复生成较长代码或解释，模型持续有输出工作。",
+      "mechanism": "多个生成序列共享计算和显存带宽，新来的短任务与已有生成竞争。",
+      "boundary": "仅选实测生成工作较多的实例；有些开发任务主要耗在测试而非生成。SAB 用于执行形态类比，不声称科研题就是企业报表任务。"
+    },
+    {
+      "id": "M3",
+      "title": "大 KV 与暂停续接",
+      "example": "研发团队的多个仓库修复跨文件持续推进，等待测试后继续；期间插入线上故障修复。文档团队的长时间跨文档核对也可能保留大量上下文。",
+      "mechanism": "任务暂时不计算时仍有可复用状态；新任务加入可能引发 KV 驱逐、重算与恢复延迟。",
+      "boundary": "同一任务自然续接，不人为拼接无关任务；长任务不自动意味着 KV 大。紧急任务本身也可以长。"
+    },
+    {
+      "id": "M4",
+      "title": "工具等待与计算互补",
+      "example": "客服流程等待用户补充信息，检索任务等待搜索结果，研发任务等待测试完成；同时其他任务已经可以调用模型。",
+      "mechanism": "观察是否能利用等待空档，以及工具完成后的任务能否及时恢复；必要时检查工具队列容量。",
+      "boundary": "用户、工具、网络和服务队列等待分别记录。模拟用户响应耗时不等于真实人类思考时间；等待不是带宽饱和的证据。"
+    },
+    {
+      "id": "M5",
+      "title": "短程序与高调用率",
+      "example": "员工频繁询问工单进度、订单或流程状态；业务自动化也不断触发轻量查询，单次工作小，但单位时间调用很多。",
+      "mechanism": "请求解析、分词、调度和事件处理可能成为显著开销；观察短任务是否排长队。",
+      "boundary": "企业名称只是原生 BFCL 查询的机制类比，不改写工具或业务数据。多步流程中每次调用短，不代表完整任务短。"
+    },
+    {
+      "id": "M6",
+      "title": "分支展开与汇合",
+      "example": "团队为一个问题同时查多个来源或探索多个候选方案，最后合并证据；外部只来了少数目标，内部却展开多个并行步骤。",
+      "mechanism": "内部请求峰值、分支关键路径和任务间公平性；并行分支还可能共享前缀。",
+      "boundary": "保留原 HotpotQA 与公开 LATS（内部采用 MCTS）流程，实际并发待验收；BFCL 使用原生完整多轮串行任务作为共存对照，不另造企业任务或强制增加 fan-out。"
+    },
+    {
+      "id": "M7",
+      "title": "本机工具 CPU（条件扩展）",
+      "example": "小软件团队将模型、测试环境和编译工具放在同一台服务器；也可能同时运行 CPU 数据处理脚本。",
+      "mechanism": "工具占用 CPU 核和运行队列，可能拖慢其他工具及 serving 主机线程，即使 GPU 尚有余量。",
+      "boundary": "仅工具与推理共机时检查；若测试都在远端 CI 上，本机工具 CPU 竞争不适用。"
+    },
+    {
+      "id": "M8",
+      "title": "本地存储 I/O（条件扩展）",
+      "example": "文档或数据团队在本机批量读取、处理和写回文件、表格及结果；这些工具与模型服务共享本地磁盘。",
+      "mechanism": "当实际磁盘需求接近服务能力时，吞吐、IOPS、设备排队和页缓存行为可能限制任务完成。",
+      "boundary": "有文件操作或文档很多都不充分；数据命中内存缓存、文件很小或存储在远端时，不能宣称本地磁盘成为瓶颈。"
+    }
+  ],
+  "business_examples_are_mechanism_analogies_not_measured_company_traffic": true,
+  "excluded_from_main_profiles": [
+    "custom_repository_qa",
+    "custom_MBPP_feedback_loop",
+    "MBPP_single_turn_control_deferred"
+  ],
+  "workflow_policy": {
+    "swe": "freeze existing mini-SWE-Agent/OpenHands workflow and official task/evaluation",
+    "sab": "freeze existing OpenHands workflow and original task/evaluation",
+    "bfcl": "One frozen official snapshot; native multi-turn/WebSearch task environments and evaluators. Historical Exec categories retired; single-turn AST controls do not prove actual tool execution.",
+    "tac": "Original TAC task/environment/evaluator + documented OpenHands reference agent and TAC evaluation runner; freeze model and all versions.",
+    "tau_text": "Official LLMAgent text loop + domain tools/policy + user simulator + original evaluator; selected release/benchmark/language/domain remain pending.",
+    "hotpotqa": "Original HotpotQA questions + publicly released LATS (uses MCTS internally); freeze implementation, branch budget and prompts, and verify actual concurrency."
+  },
+  "bfcl_snapshot_policy": {
+    "one_official_snapshot_for_all_bfcl_categories": true,
+    "selected_commit": null,
+    "selected_package_version": null,
+    "current_official_benchmark_family": "BFCL V4",
+    "selection_principle": "Choose one verified official code/data/evaluator snapshot; do not independently deploy every historical generation or update during comparisons.",
+    "leaderboard_reproduction_candidate": {
+      "commit": "f7cf735",
+      "package": "bfcl-eval==2025.12.17",
+      "meaning": "Published leaderboard reproduction checkpoint, not a claim of newest software release."
+    },
+    "native_tool_workload_candidates": [
+      "multi_turn_base",
+      "multi_turn_miss_param",
+      "multi_turn_long_context",
+      "web_search_base",
+      "web_search_no_snippet"
+    ],
+    "deprecated_default_sources": [
+      "rest",
+      "exec_simple",
+      "exec_multiple",
+      "exec_parallel",
+      "exec_parallel_multiple"
+    ],
+    "deprecated_source_evidence": "https://github.com/ShishirPatil/gorilla/pull/943",
+    "retirement_merged_date": "2025-04-10",
+    "single_turn_ast_only_control": [
+      "simple_python",
+      "multiple",
+      "parallel",
+      "parallel_multiple"
+    ],
+    "short_task_selection": "Measured complete native multi-turn instances; no truncation or custom tool implementation. If no suitable short tasks are found, report a gap.",
+    "parallel_tool_execution_coverage": "not established by AST parallel categories; must independently verify any retained native path",
+    "task_ids_selected": false
+  },
+  "terminology": {
+    "dataset": "Task goals, input data and original success criteria; some benchmarks also provide executable environments.",
+    "agent_workflow": "The control logic choosing model/tool calls, e.g. OpenHands or LATS.",
+    "evaluation_harness": "Starts environments and agent, records traces and invokes original evaluators.",
+    "baseline": "A reference experimental solution/configuration, not a synonym for the serving system being compared.",
+    "fixed_text_version": "Pin a published text-task release, task set, language/domain, code, prompts, user simulator and evaluator; no voice path.",
+    "existing_LATS_MCTS": "Use an existing LATS implementation; MCTS is its search algorithm, not another dataset."
+  },
+  "evidence_corrections": [
+    "Historical BFCL Exec subcategories were retired in official PR #943. Earlier PPTs incorrectly implied they were current default executable sources.",
+    "M6 BFCL Parallel executable fraction is replaced by native multi-turn serial tasks; LATS remains the source for candidate internal LLM parallelism.",
+    "Current official BFCL categories support selecting single-turn, multi-turn and WebSearch in one codebase; historical v3/v4 names denote introduction generations, not a requirement to deploy separately.",
+    "Baseline/harness shorthand is replaced with concrete agent and evaluation components."
+  ],
+  "supersedes_for_source_selection": [
+    "expanded_scenario_matrix_v1.2_native.json",
+    "taskflow_protocol_v1.3.json"
+  ]
+}
