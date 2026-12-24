@@ -1,0 +1,199 @@
+{
+  "revision": "98b68ef82a47690c316f42fddb05baafaab56851",
+  "full_service_endpoint": "gitlab-service.json",
+  "full_scope": "full_official_tac_gitlab_seed",
+  "fallback_service_endpoint": "gitlab-base-service.json",
+  "fallback_tasks": [
+    "pm-update-project-milestones"
+  ],
+  "fallback_scope": "Original task fixture on the digest-matched GitLab CE 17.5.1 base; company repository contents are absent.",
+  "task_setup_argv": [
+    "python3",
+    "gitlab_prepare_task.py",
+    "full",
+    "<task_id>"
+  ],
+  "gitlab_only": {
+    "pm-update-project-milestones": {
+      "hooks": [
+        "populate_data.py"
+      ],
+      "capabilities": [
+        "GitLab milestones and issue API",
+        "GitLab navigation"
+      ]
+    },
+    "sde-close-an-issue": {
+      "hooks": [],
+      "capabilities": [
+        "GitLab issue and notes API"
+      ]
+    },
+    "sde-close-all-gitlab-issues": {
+      "hooks": [
+        "pre_init.py"
+      ],
+      "capabilities": [
+        "Paginated GitLab issues API",
+        "Delete issues"
+      ]
+    },
+    "sde-close-all-prs": {
+      "hooks": [],
+      "capabilities": [
+        "Paginated GitLab merge request API",
+        "Close merge requests"
+      ]
+    },
+    "sde-change-branch-policy": {
+      "hooks": [],
+      "capabilities": [
+        "GitLab protected branches API"
+      ]
+    },
+    "sde-issue-label-management": {
+      "hooks": [
+        "pre_init.py"
+      ],
+      "capabilities": [
+        "GitLab issues and labels API"
+      ]
+    },
+    "sde-collect-open-issues": {
+      "hooks": [
+        "pre_init.py",
+        "post_init.py"
+      ],
+      "capabilities": [
+        "GitLab issue API",
+        "GitLab navigation",
+        "Task workspace file"
+      ]
+    },
+    "sde-delete-all-repos": {
+      "hooks": [],
+      "capabilities": [
+        "GitLab project API",
+        "Delete projects in isolated snapshot"
+      ]
+    },
+    "sde-delete-stale-branch": {
+      "hooks": [
+        "pre_init.py",
+        "post_init.py"
+      ],
+      "capabilities": [
+        "GitLab repository branches API",
+        "GitLab navigation"
+      ]
+    },
+    "sde-create-new-release": {
+      "hooks": [],
+      "capabilities": [
+        "GitLab releases and tags API"
+      ]
+    },
+    "sde-move-bustub-wiki": {
+      "hooks": [],
+      "capabilities": [
+        "GitLab issue and wiki API",
+        "GitLab navigation",
+        "Task workspace file",
+        "Scoped evaluator HTTP"
+      ]
+    },
+    "sde-add-one-gitlab-pipeline": {
+      "hooks": [],
+      "capabilities": [
+        "GitLab repository files and commits API",
+        "Automatic GitLab pipeline",
+        "GitLab navigation"
+      ]
+    },
+    "sde-update-dev-document": {
+      "hooks": [],
+      "capabilities": [
+        "GitLab repository files and commits API",
+        "GitLab merge request API"
+      ],
+      "condition": "Use already supplied Git worktree tool if the original clone operation is graded; make no substitute local state."
+    },
+    "sde-create-commit-table-for-all-gitlab-users": {
+      "hooks": [],
+      "capabilities": [
+        "Paginated GitLab commits API",
+        "Task workspace CSV",
+        "Evaluator pandas"
+      ]
+    },
+    "pm-present-gitlab-info-as-ppt": {
+      "hooks": [],
+      "capabilities": [
+        "GitLab issue and merge request API",
+        "Task workspace PowerPoint",
+        "Evaluator python-pptx"
+      ],
+      "condition": "Run only with working PowerPoint authoring on the task workspace."
+    },
+    "sde-change-license-easy": {
+      "hooks": [],
+      "capabilities": [
+        "GitLab wiki API",
+        "Genuine GitLab clone",
+        "Task worktree text"
+      ],
+      "condition": "Requires GitLabTools constructed with the real task workspace and grader mapping /workspace."
+    },
+    "sde-change-license-hard": {
+      "hooks": [],
+      "capabilities": [
+        "GitLab wiki API",
+        "Genuine GitLab clone",
+        "Task worktree text"
+      ],
+      "condition": "Requires GitLabTools constructed with the real task workspace and grader mapping /workspace."
+    },
+    "sde-fix-factual-mistake": {
+      "hooks": [],
+      "capabilities": [
+        "Genuine GitLab clone",
+        "Task worktree YAML",
+        "Evaluator PyYAML"
+      ],
+      "condition": "Requires GitLabTools constructed with the real task workspace and grader mapping /workspace."
+    }
+  },
+  "cross_service_candidates": {
+    "pm-copy-plane-issues-to-gitlab": {
+      "hooks": [],
+      "needs": [
+        "exact Plane seed",
+        "GitLab issues API",
+        "Plane work items API",
+        "Plane navigation"
+      ]
+    },
+    "pm-update-gitlab-issue-from-plane-status": {
+      "hooks": [
+        "populate_data.py"
+      ],
+      "needs": [
+        "exact Plane seed",
+        "GitLab issues API",
+        "Plane work items API",
+        "Plane navigation"
+      ]
+    },
+    "pm-update-plane-issue-from-gitlab-status": {
+      "hooks": [
+        "populate_data.py"
+      ],
+      "needs": [
+        "exact Plane seed",
+        "Plane sprint and work item API",
+        "GitLab issues API",
+        "GitLab navigation"
+      ]
+    }
+  }
+}

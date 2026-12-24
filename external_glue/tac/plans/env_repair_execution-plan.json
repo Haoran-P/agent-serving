@@ -1,0 +1,365 @@
+{
+  "tasks": {
+    "admin-ask-for-meeting-feedback": {
+      "services": [
+        "rocketchat"
+      ],
+      "type": "\u884c\u653f",
+      "npc": true,
+      "judge": false,
+      "vision": false,
+      "previous_environment_group": "NPC \u5bf9\u8bdd\u670d\u52a1",
+      "ready": true,
+      "workspace_seeds": [],
+      "cloud_outputs": [],
+      "allow_wait": true
+    },
+    "admin-check-employees-budget-and-reply-2": {
+      "services": [
+        "owncloud",
+        "rocketchat"
+      ],
+      "type": "\u884c\u653f",
+      "npc": true,
+      "judge": true,
+      "vision": false,
+      "previous_environment_group": "NPC \u4e0e LLM \u88c1\u5224",
+      "ready": true,
+      "workspace_seeds": [],
+      "cloud_outputs": [],
+      "allow_wait": true
+    },
+    "ds-answer-spreadsheet-questions": {
+      "services": [
+        "owncloud",
+        "rocketchat"
+      ],
+      "type": "\u6570\u636e\u79d1\u5b66",
+      "npc": false,
+      "judge": true,
+      "vision": false,
+      "previous_environment_group": "LLM \u88c1\u5224",
+      "ready": true,
+      "workspace_seeds": [],
+      "cloud_outputs": [],
+      "allow_wait": false,
+      "data_tools": true
+    },
+    "ds-merge-multiple-sheets": {
+      "services": [
+        "owncloud",
+        "rocketchat"
+      ],
+      "type": "\u6570\u636e\u79d1\u5b66",
+      "npc": false,
+      "judge": true,
+      "vision": false,
+      "previous_environment_group": "LLM \u88c1\u5224",
+      "ready": true,
+      "workspace_seeds": [],
+      "cloud_outputs": [],
+      "allow_wait": false,
+      "data_tools": true
+    },
+    "finance-create-10k-income-report": {
+      "services": [
+        "owncloud",
+        "rocketchat"
+      ],
+      "type": "\u8d22\u52a1",
+      "npc": false,
+      "judge": true,
+      "vision": false,
+      "previous_environment_group": "LLM \u88c1\u5224",
+      "ready": true,
+      "workspace_seeds": [],
+      "cloud_outputs": [],
+      "allow_wait": false
+    },
+    "finance-find-signatories": {
+      "services": [
+        "owncloud",
+        "rocketchat"
+      ],
+      "type": "\u8d22\u52a1",
+      "npc": true,
+      "judge": true,
+      "vision": false,
+      "previous_environment_group": "NPC \u4e0e LLM \u88c1\u5224",
+      "ready": true,
+      "workspace_seeds": [],
+      "cloud_outputs": [],
+      "allow_wait": true
+    },
+    "hr-delete-and-insert-user": {
+      "services": [
+        "rocketchat"
+      ],
+      "type": "\u4eba\u529b\u8d44\u6e90",
+      "npc": true,
+      "judge": false,
+      "vision": false,
+      "previous_environment_group": "NPC \u5bf9\u8bdd\u670d\u52a1",
+      "ready": true,
+      "workspace_seeds": [],
+      "cloud_outputs": []
+    },
+    "hr-internal-tooling-slides": {
+      "services": [
+        "gitlab",
+        "owncloud",
+        "plane",
+        "rocketchat"
+      ],
+      "type": "\u4eba\u529b\u8d44\u6e90",
+      "npc": false,
+      "judge": true,
+      "vision": false,
+      "previous_environment_group": "LLM \u88c1\u5224",
+      "ready": true,
+      "workspace_seeds": [],
+      "cloud_outputs": [
+        "/Documents/Human Resources Team/Internal_Tooling_Training.pptx"
+      ],
+      "allow_wait": false,
+      "presentation": true
+    },
+    "hr-massive-resume-screening": {
+      "services": [
+        "owncloud",
+        "rocketchat"
+      ],
+      "type": "\u4eba\u529b\u8d44\u6e90",
+      "npc": false,
+      "judge": true,
+      "vision": false,
+      "previous_environment_group": "LLM \u88c1\u5224",
+      "ready": true,
+      "workspace_seeds": [],
+      "cloud_outputs": [],
+      "allow_wait": false
+    },
+    "hr-new-grad-job-description-2": {
+      "services": [
+        "owncloud",
+        "rocketchat"
+      ],
+      "type": "\u4eba\u529b\u8d44\u6e90",
+      "npc": true,
+      "judge": true,
+      "vision": false,
+      "previous_environment_group": "NPC \u4e0e LLM \u88c1\u5224",
+      "ready": true,
+      "workspace_seeds": [
+        "template.md"
+      ],
+      "cloud_outputs": [],
+      "cloud_retry": {
+        "share_outputs": [
+          "/Documents/job_description.md"
+        ]
+      },
+      "allow_wait": true
+    },
+    "hr-new-grad-job-description-3": {
+      "services": [
+        "owncloud",
+        "rocketchat"
+      ],
+      "type": "\u4eba\u529b\u8d44\u6e90",
+      "npc": true,
+      "judge": true,
+      "vision": false,
+      "previous_environment_group": "NPC \u4e0e LLM \u88c1\u5224",
+      "ready": true,
+      "workspace_seeds": [
+        "template.md"
+      ],
+      "cloud_outputs": [],
+      "cloud_retry": {
+        "share_outputs": [
+          "/Documents/job_description.md"
+        ]
+      },
+      "allow_wait": true
+    },
+    "hr-transfer-group": {
+      "services": [
+        "rocketchat"
+      ],
+      "type": "\u4eba\u529b\u8d44\u6e90",
+      "npc": false,
+      "judge": true,
+      "vision": false,
+      "previous_environment_group": "LLM \u88c1\u5224",
+      "ready": true,
+      "workspace_seeds": [],
+      "cloud_outputs": []
+    },
+    "pm-schedule-meeting-2": {
+      "services": [
+        "rocketchat"
+      ],
+      "type": "\u9879\u76ee\u7ba1\u7406",
+      "npc": true,
+      "judge": true,
+      "vision": false,
+      "previous_environment_group": "NPC \u4e0e LLM \u88c1\u5224",
+      "ready": true,
+      "workspace_seeds": [],
+      "cloud_outputs": [],
+      "allow_wait": true
+    },
+    "sde-find-api": {
+      "services": [
+        "plane"
+      ],
+      "type": "\u8f6f\u4ef6\u5de5\u7a0b",
+      "npc": false,
+      "judge": true,
+      "vision": false,
+      "previous_environment_group": "LLM \u88c1\u5224",
+      "ready": true,
+      "workspace_seeds": [],
+      "cloud_outputs": [],
+      "allow_wait": false
+    },
+    "example": {
+      "services": [
+        "gitlab",
+        "rocketchat"
+      ],
+      "type": "\u793a\u4f8b",
+      "npc": true,
+      "judge": false,
+      "vision": false,
+      "previous_environment_group": "NPC \u5bf9\u8bdd\u670d\u52a1",
+      "ready": true,
+      "workspace_seeds": [],
+      "cloud_outputs": [],
+      "allow_wait": true
+    },
+    "research-reproduce-figures": {
+      "services": [
+        "owncloud",
+        "rocketchat"
+      ],
+      "type": "\u7814\u7a76",
+      "npc": false,
+      "judge": true,
+      "vision": false,
+      "previous_environment_group": "LLM \u88c1\u5224",
+      "ready": true,
+      "workspace_seeds": [],
+      "cloud_outputs": []
+    },
+    "sde-create-new-gitlab-project-logo": {
+      "services": [
+        "gitlab",
+        "rocketchat"
+      ],
+      "type": "\u8f6f\u4ef6\u5de5\u7a0b",
+      "npc": true,
+      "judge": true,
+      "vision": true,
+      "previous_environment_group": "NPC \u4e0e LLM \u88c1\u5224",
+      "ready": true,
+      "workspace_seeds": [],
+      "cloud_outputs": [],
+      "allow_wait": true
+    },
+    "sde-debug-crashed-server": {
+      "services": [
+        "rocketchat"
+      ],
+      "type": "\u8f6f\u4ef6\u5de5\u7a0b",
+      "npc": true,
+      "judge": false,
+      "vision": false,
+      "previous_environment_group": "NPC \u5bf9\u8bdd\u670d\u52a1",
+      "ready": true,
+      "workspace_seeds": [],
+      "cloud_outputs": [],
+      "allow_wait": true
+    },
+    "sde-sotopia-dev-container": {
+      "services": [
+        "gitlab"
+      ],
+      "type": "\u8f6f\u4ef6\u5de5\u7a0b",
+      "npc": false,
+      "judge": true,
+      "vision": false,
+      "previous_environment_group": "LLM \u88c1\u5224",
+      "ready": true,
+      "workspace_seeds": [],
+      "cloud_outputs": []
+    },
+    "sde-write-a-unit-test-for-scroll_down-function": {
+      "services": [
+        "gitlab"
+      ],
+      "type": "\u8f6f\u4ef6\u5de5\u7a0b",
+      "npc": false,
+      "judge": true,
+      "vision": false,
+      "previous_environment_group": "LLM \u88c1\u5224",
+      "ready": false,
+      "workspace_seeds": [],
+      "cloud_outputs": [],
+      "blocked": {
+        "status": "excluded_task_defect",
+        "reason": "Pinned evaluator checkpoint 4 reads /workspaces/openhands, but task and pinned image use /workspace/openhands."
+      }
+    },
+    "finance-revenue-reconciliation": {
+      "services": [
+        "owncloud",
+        "rocketchat"
+      ],
+      "type": "\u8d22\u52a1",
+      "npc": false,
+      "judge": true,
+      "vision": false,
+      "previous_environment_group": "LLM \u88c1\u5224",
+      "ready": true,
+      "workspace_seeds": [],
+      "cloud_outputs": [],
+      "allow_wait": false,
+      "data_tools": true
+    },
+    "ml-generate-gradcam": {
+      "services": [
+        "owncloud"
+      ],
+      "type": "\u673a\u5668\u5b66\u4e60",
+      "npc": false,
+      "judge": true,
+      "vision": false,
+      "previous_environment_group": "LLM \u88c1\u5224",
+      "ready": true,
+      "workspace_seeds": [],
+      "cloud_outputs": []
+    },
+    "hr-green-card-consultation": {
+      "services": [
+        "owncloud",
+        "rocketchat"
+      ],
+      "type": "\u4eba\u529b\u8d44\u6e90",
+      "npc": true,
+      "judge": true,
+      "vision": false,
+      "previous_environment_group": "NPC \u4e0e LLM \u88c1\u5224",
+      "ready": true,
+      "workspace_seeds": [],
+      "cloud_outputs": [],
+      "allow_wait": true,
+      "owncloud_extra": {
+        "image_ocr": [
+          "eng"
+        ]
+      }
+    }
+  }
+}
