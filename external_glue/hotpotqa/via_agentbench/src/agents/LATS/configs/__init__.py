@@ -1,2 +1,0 @@
-"""LATS prompt configurations."""
-
