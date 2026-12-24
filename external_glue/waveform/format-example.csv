@@ -1,0 +1,8 @@
+type,task_id,label,category,start,end,at,track
+task,import,读取订单,,1000,1430,,
+span,import,读取文件,io,1000,1190,,文件
+marker,import,解析完成,milestone,,,1235,状态
+span,import,写入数据库,db,1235,1430,,数据库
+task,backup,备份索引,,1100,1500,,
+marker,backup,快照已获取,milestone,,,1125,状态
+span,backup,复制数据,io,1125,1480,,文件

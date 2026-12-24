@@ -1,0 +1,815 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>任务波形</title>
+<style>
+:root{color-scheme:dark;--bg:#10171c;--panel:#182228;--panel2:#1d2b32;--edge:#34444c;--text:#eff5f4;--muted:#b2c3c7;--mint:#79e0c4;--axis:#93acb0}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.48 Inter,"Segoe UI","Microsoft YaHei",system-ui,sans-serif}
+main{width:min(1680px,100%);margin:auto;padding:24px clamp(12px,3vw,46px) 28px}
+header,.header-actions,.tool-group,.toolbar,.readouts,.overview-label,.inspector-top,.list-header,.entry{display:flex;align-items:center}
+header,.overview-label,.inspector-top,.list-header{justify-content:space-between;gap:14px}
+h1,h2,p{margin:0}h1{font-size:clamp(26px,3vw,39px);letter-spacing:-.04em;line-height:1.18}h2{font-size:17px;line-height:1.4}
+.subtitle,.hint,.readouts,.stats,.time,.desc,.overview-label{color:var(--muted)}
+.subtitle{margin:5px 0 0}.stats{font-size:12px;margin:2px 0 0}
+.header-actions,.toolbar,.tool-group,.readouts{gap:7px;flex-wrap:wrap}
+button,.file-label,input[type=search]{font:inherit;color:var(--text);border:1px solid var(--edge);border-radius:6px;background:var(--panel2)}
+button,.file-label{cursor:pointer;min-height:32px;padding:5px 10px;line-height:1.35}
+button:hover,.file-label:hover{border-color:var(--axis);background:#26373e}
+button:disabled{opacity:.45;cursor:default}button:focus-visible,input:focus-visible,canvas:focus-visible,summary:focus-visible,.file-label:focus-within{outline:2px solid var(--mint);outline-offset:2px}
+.file-label{background:#193b34;color:#c5ffed;border-color:#326455;display:inline-flex;align-items:center;gap:7px}
+.file-label input{position:absolute;width:1px;height:1px;opacity:0}
+.workspace{margin-top:20px;border:1px solid var(--edge);border-radius:10px;overflow:hidden;background:var(--panel)}
+.toolbar{padding:10px 12px;border-bottom:1px solid var(--edge);gap:9px 15px}
+.tool-group{flex-wrap:nowrap;gap:4px}.tool-group>span{font-size:12px;color:var(--muted);margin-right:3px}
+.tool-group button{min-width:32px}.tool-group .value{margin:0 2px;font-size:12px;color:var(--text);font-variant-numeric:tabular-nums}
+.readouts{margin-left:auto;font:12px/1.45 "IBM Plex Mono",Consolas,monospace}
+.plot-wrap{position:relative;background:#121d23}
+#chart,#overview{display:block;width:100%;touch-action:none;user-select:none}
+#chart{height:clamp(314px,47vh,620px);cursor:grab}
+#chart.grabbing,#overview.grabbing{cursor:grabbing}
+.metric-panel{border-top:1px solid var(--edge);background:#121d23}
+.metric-panel[hidden]{display:none}
+.metric-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:9px 12px 3px}
+.metric-head h2{font-size:14px}.metric-head .stats{font-size:11px;color:var(--muted)}
+.metric-toggles{display:flex;align-items:center;gap:4px 12px;flex-wrap:wrap;padding:1px 12px 7px}
+.metric-toggles label{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--muted);cursor:pointer}
+.metric-toggles input{width:12px;height:12px;margin:0;accent-color:var(--line)}
+#metric-chart{display:block;width:100%;touch-action:none;user-select:none;cursor:crosshair}
+#metric-chart.grabbing{cursor:grabbing}
+.overview-wrap{border-top:1px solid var(--edge);padding:7px 12px 10px}
+.overview-label{font-size:11px;margin-bottom:5px}.overview-label>span:first-child{color:var(--text);font-weight:600}
+#overview{height:32px;border-radius:3px;cursor:grab}
+.legend{display:flex;gap:6px 14px;align-items:center;flex-wrap:wrap;color:var(--muted);font-size:12px;padding:8px 12px;border-bottom:1px solid var(--edge)}
+.legend span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}.swatch{height:8px;width:12px;display:inline-block;border-radius:2px}
+.hint{margin:7px 2px;font-size:12px}
+.inspector{margin-top:16px;padding:14px 16px;background:var(--panel);border:1px solid var(--edge);border-radius:8px;overflow-wrap:anywhere}
+.inspector-body{color:var(--muted);margin-top:6px}
+.fields{margin:8px 0 0;display:flex;flex-wrap:wrap;gap:8px 24px;font-size:13px}.fields b{font-weight:500;color:var(--muted);margin-right:6px}
+.details-extra{margin-top:7px;color:var(--muted)}pre{margin:8px 0;white-space:pre-wrap;font-size:12px}
+.data-notes{margin-top:10px;color:var(--muted);font-size:12px}
+summary{cursor:pointer}.status:empty{display:none}.status{color:#ffbeb3;margin:8px 0}
+#tip{position:fixed;z-index:5;pointer-events:none;max-width:min(395px,90vw);padding:8px 11px;background:#071216;color:#f5fffb;border:1px solid #72968d;border-radius:5px;font-size:12px;white-space:pre-line;overflow-wrap:anywhere;box-shadow:0 4px 18px #0008}
+#tip[hidden],dialog:not([open]){display:none}
+dialog{color:var(--text);background:var(--panel);border:1px solid #4a636b;border-radius:12px;max-width:min(730px,94vw);width:700px;padding:18px}
+dialog::backdrop{background:#061217ba}.list-header{margin-bottom:12px}.search{width:100%;padding:8px 10px;margin:0 0 9px}
+#index-list{height:min(50vh,415px);overflow:auto;border-bottom:1px solid var(--edge)}
+.entry{justify-content:space-between;gap:12px;border:0;border-top:1px solid var(--edge);border-radius:0;background:transparent;text-align:left;padding:8px 4px;width:100%}
+.entry strong{font-weight:550}.entry small{color:var(--muted);display:block}
+.entry time{white-space:nowrap;font-size:12px;color:var(--mint)}.paging{display:flex;gap:6px;align-items:center;justify-content:flex-end;margin-top:8px}
+.mono{font-family:"IBM Plex Mono",Consolas,monospace;font-variant-numeric:tabular-nums}
+@media(max-width:720px){main{padding:14px 7px}header{align-items:flex-start;flex-wrap:wrap}.workspace{margin-top:12px}.readouts{margin-left:0;width:100%}.toolbar{gap:7px}.hint{line-height:1.6}.subtitle{font-size:13px}}
+</style>
+</head>
+<body>
+<main>
+<header><div><h1>任务波形</h1><p class="subtitle" id="dataset-title"></p><p class="stats" id="stats"></p></div>
+<div class="header-actions"><button id="browse" type="button">查找事件</button><label class="file-label" title="载入标准时间线 JSON，支持 ns、us、ms 和 s">打开数据文件<input id="open-file" type="file" aria-label="打开标准时间线 JSON" accept=".json,application/json"></label></div></header>
+<p id="status" class="status" role="alert"></p>
+<section class="workspace" aria-label="交互时间线">
+<div class="toolbar">
+<div class="tool-group"><span>时间缩放</span><button id="xminus" aria-label="缩小时间轴">−</button><span id="xscale" class="value">1×</span><button id="xplus" aria-label="放大时间轴">＋</button></div>
+<div class="tool-group"><span>行高</span><button id="yminus" aria-label="缩小任务行高">−</button><button id="yplus" aria-label="放大任务行高">＋</button></div>
+<button id="fit" type="button">全景复位</button>
+<div class="readouts" aria-live="off"><span id="window-label"></span></div>
+</div>
+<div id="legend" class="legend" aria-label="事件分类"></div>
+<div class="plot-wrap"><canvas id="chart" tabindex="0" aria-label="任务波形。拖动平移，Shift 拖动选择时间窗口。可通过查找事件浏览全部记录。"></canvas></div>
+<section id="metric-panel" class="metric-panel" aria-label="GPU 指标曲线" hidden>
+<div class="metric-head"><h2>GPU 指标</h2><span class="stats" id="metric-info"></span></div>
+<div id="metric-toggles" class="metric-toggles" aria-label="选择显示的曲线"></div>
+<canvas id="metric-chart" tabindex="0" aria-label="设备指标，共用任务时间轴。悬停查看最邻近的实测样本，左右键平移，加减键缩放。"></canvas>
+</section>
+<div class="overview-wrap"><div class="overview-label"><span>时间概览</span><span>拖动窗口平移，拖动边缘缩放</span></div><canvas id="overview" aria-label="全程时间范围导航"></canvas></div>
+</section>
+<p class="hint">拖动图面可左右、上下平移。滚轮上下移，Shift + 滚轮横移，Ctrl + 滚轮以指针为中心缩放。Shift + 拖动框选时间，双击复位。悬停读数，单击固定详情。</p>
+<section class="inspector" aria-label="选中事件详情"><div class="inspector-top"><h2 id="selection-title">事件详情</h2><button id="focus" disabled>定位到此事件</button></div><div id="selection" class="inspector-body">选择时间线上的区间或节点，或使用「查找事件」定位重叠记录。</div></section>
+<details class="data-notes" id="notes" hidden><summary>数据说明</summary><p id="description"></p></details>
+</main>
+<div id="tip" role="tooltip" hidden></div>
+<dialog id="index"><div class="list-header"><h2>查找事件</h2><button id="close-index">关闭</button></div><input type="search" class="search" id="search" placeholder="搜索任务、事件、轨道或类别" aria-label="搜索任务、事件、轨道或类别"><div id="index-list"></div><div class="paging"><span id="matches" class="stats"></span><button id="prev">上一页</button><button id="next">下一页</button></div></dialog>
+<script type="application/json" id="waveform-data">__WAVEFORM_DATA__</script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const chart = $('chart'), overview = $('overview'), tip = $('tip');
+const metricChart = $('metric-chart'), metricRowHeight = 72, metricFooter = 21;
+const defaultRow = 86, headerHeight = 34, pageSize = 60;
+let model = null, left = 0, width = 1, rowHeight = defaultRow, yScroll = 0;
+let selected = null, drag = null, overviewDrag = null, hover = null, framePending = false;
+let indexPage = 0, matches = [], hitRows = new Map(), selectionBox = null;
+const shortNumber = n => Number(n.toFixed(3)).toString();
+function time(ns, exact = false) {
+  if (ns === 0) return '0 s';
+  if (exact) {
+    const n = Math.round(ns), seconds = Math.floor(n / 1e9);
+    const fraction = String(n % 1e9).padStart(9, '0').replace(/0+$/, '');
+    return seconds + (fraction ? '.' + fraction : '') + ' s';
+  }
+  if (ns < 1000) return shortNumber(ns) + ' ns';
+  if (ns < 1e6) return shortNumber(ns / 1e3) + ' µs';
+  if (ns < 1e9) return shortNumber(ns / 1e6) + ' ms';
+  return shortNumber(ns / 1e9) + ' s';
+}
+const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, n));
+const mk = (tag, text) => {const e = document.createElement(tag); if (text != null) e.textContent = text; return e;};
+const has = (object, key) => Object.prototype.hasOwnProperty.call(object, key);
+const palette = ['#60ccaa','#77ace9','#e4a267','#ae98e3','#84c9d2','#e9879e','#accb67','#cf9bcb','#a4b1dd','#deb75a','#74c6bb','#aaa7ea'];
+const standardColors = new Map(Object.entries({
+  model:'#78adea', prefill:'#e9a65f', decode:'#63ccae', tool:'#d6aa68', grade:'#bf9bdc',
+  tokenize:'#8bb9ae', first_output:'#f9d483', last_output:'#edaa89', task_event:'#f4eece',
+  turn:'#eb92c6', transport:'#4bd3e7', setup:'#ee806a', queue:'#a8d55f'
+}));
+function categoryColor(category) {
+  if (standardColors.has(category)) return standardColors.get(category);
+  let hash = 0;
+  for (const c of category) hash = ((hash * 31) + c.codePointAt(0)) | 0;
+  return palette[Math.abs(hash) % palette.length];
+}
+function integer(value, where) {
+  if (Number.isSafeInteger(value) || (typeof value === 'string' && /^[+-]?\d+$/.test(value))) return BigInt(value);
+  throw Error(where + ' 需要安全整数或十进制整数字符串。超过安全整数的原始时间戳可用命令行读取。');
+}
+function nonempty(value, where) {
+  if (typeof value !== 'string' || !value.trim()) throw Error(where + ' 需要非空字符串。');
+  return value;
+}
+function readMetrics(rawMetrics, stamp) {
+  if (rawMetrics===undefined) return [];
+  if (!Array.isArray(rawMetrics)) throw Error('metrics 需要数组。');
+  const seen=new Set();
+  return rawMetrics.map((item,index)=>{
+    const id=nonempty(item.id,'metric.id'), label=nonempty(item.label,'metric.label');
+    if(seen.has(id)) throw Error('重复指标 ID '+id);
+    seen.add(id);
+    const unit=nonempty(item.unit,'metric.unit'), interval=item.interval_ns;
+    if(interval!==undefined && (!Number.isSafeInteger(interval)||interval<=0)) throw Error(label+' 的 interval_ns 需要正整数。');
+    if(!Array.isArray(item.samples)) throw Error(label+' 缺少 samples 数组。');
+    let prev=null, min=0, max=unit==='%'?100:0, count=0;
+    const samples=item.samples.map(point=>{
+      const at=stamp(point.at,label), v=point.value;
+      if(prev!==null && at<=prev) throw Error(label+' 的采样时刻须严格递增。');
+      if(v!==null && !Number.isFinite(v)) throw Error(label+' 含无效数值。');
+      if(v!==null) {min=Math.min(min,v);max=Math.max(max,v);count++;}
+      prev=at; return {at,value:v};
+    });
+    // Use a fixed range across zoom levels so amplitudes can be compared.
+    if(max===min) max=min+1;
+    return {id,label,unit,source:item.source,description:item.description,interval,samples,
+      min,max,count,color:palette[index%palette.length],visible:true};
+  });
+}
+function load(raw) {
+  const unitNs = {ns:1n, us:1000n, ms:1000000n, s:1000000000n};
+  if (!raw || raw.schema_version !== 1 || !has(unitNs,raw.time_unit) || !Array.isArray(raw.tasks))
+    throw Error('请选择标准 v1 任务 JSON，时间单位可用 ns、us、ms 或 s。CSV 与 Chrome Trace Event 请先用命令行转换。');
+  const categories = new Map(), ids = new Set(), entries = [];
+  const categoryLabels = raw.category_labels || {};
+  const title = nonempty(raw.title, 'title');
+  const observationStart = has(raw,'observation_start') ? integer(raw.observation_start,'observation_start') : null;
+  let origin = observationStart, last = observationStart;
+  function stamp(value, where) {
+    const n = integer(value, where);
+    if (observationStart !== null && n < observationStart) throw Error(where + ' 早于观测起点。');
+    if (origin === null || n < origin) origin = n;
+    if (last === null || n > last) last = n;
+    return n;
+  }
+  const tasks = raw.tasks.map((item, ti) => {
+    const id = nonempty(item.id, 'task.id');
+    if (ids.has(id)) throw Error('重复任务 ID ' + id);
+    ids.add(id);
+    if (!Array.isArray(item.events)) throw Error(id + ' 缺少 events 数组。');
+    const task = {id, label:nonempty(item.label, 'task.label'), index:ti, events:[], layers:[], markers:[], metadata:item.metadata};
+    const category = 'task';
+    const envelope = {type:'task', category, label:task.label, task, metadata:item.metadata, start:stamp(item.start, id), end:item.end === null ? null : stamp(item.end, id)};
+    if (envelope.end !== null && envelope.end < envelope.start) throw Error(id + ' 结束早于开始。');
+    task.envelope = envelope;
+    entries.push(envelope);
+    for (const source of item.events) {
+      if (!source || !['span','marker'].includes(source.type)) throw Error(id + ' 有未知的事件类型。');
+      const label = nonempty(source.label, 'event.label'), cat = nonempty(source.category, 'event.category');
+      const start = stamp(source.type === 'marker' ? source.at : source.start, label);
+      const end = source.type === 'marker' ? start : source.end === null ? null : stamp(source.end, label);
+      if (end !== null && end < start) throw Error(label + ' 结束早于开始。');
+      const earliest = source.type==='marker' && observationStart !== null ? observationStart : envelope.start;
+      if (start < earliest || (envelope.end !== null && (start > envelope.end || (end !== null && end > envelope.end))))
+        throw Error(label + ' 超出任务外框。');
+      const event = {type:source.type, category:cat, label, start, end, track:source.track || '', metadata:source.metadata, task};
+      if (!categories.has(cat)) categories.set(cat, has(categoryLabels,cat) ? String(categoryLabels[cat]) : cat);
+      entries.push(event);
+      task.events.push(event);
+    }
+    return task;
+  });
+  const metrics=readMetrics(raw.metrics,stamp);
+  origin ??= 0n; last ??= origin;
+  const factor = unitNs[raw.time_unit];
+  if ((last - origin) * factor > BigInt(Number.MAX_SAFE_INTEGER)) throw Error('数据跨度超出浏览器纳秒精度，请缩短观测窗口。');
+  for (const e of entries) {
+    e.start = Number((e.start - origin) * factor);
+    if (e.end !== null) e.end = Number((e.end - origin) * factor);
+  }
+  for(const m of metrics) {
+    const spacings=[];
+    for(let i=0;i<m.samples.length;i++) {
+      const p=m.samples[i]; p.at=Number((p.at-origin)*factor);
+      if(i) spacings.push(p.at-m.samples[i-1].at);
+    }
+    if(m.interval) m.cadence=m.interval;
+    else if(spacings.length) {
+      spacings.sort((a,b)=>a-b);
+      m.cadence=spacings[Math.floor((spacings.length-1)/2)];
+    }
+  }
+  const duration = Number((last - origin) * factor);
+  let mostLayers = 1;
+  for (const task of tasks) {
+    // Keep the input's first-seen track order. Only concurrent spans of one
+    // track compete for its sublanes. Missing track names share a default group.
+    const trackLayers = new Map();
+    for (const event of task.events) {
+      if (event.type==='span' && !trackLayers.has(event.track)) trackLayers.set(event.track,[]);
+    }
+    task.events.sort((a,b) => a.start - b.start || (b.end ?? duration) - (a.end ?? duration));
+    for (const event of task.events) {
+      if (event.type === 'marker') {task.markers.push(event); continue;}
+      const sublanes = trackLayers.get(event.track);
+      let layer = sublanes.find(row => row[row.length-1].end !== null && row[row.length-1].end <= event.start);
+      if (!layer) {layer = []; sublanes.push(layer);}
+      layer.push(event);
+    }
+    for(const sublanes of trackLayers.values()) for(const layer of sublanes) task.layers.push(layer);
+    mostLayers=Math.max(mostLayers,task.layers.length);
+  }
+  return {title, description:raw.description, tasks, categories, entries, metrics, duration, mostLayers, extent:Math.max(1,duration)};
+}
+function geometry() {
+  const w = chart.clientWidth, h = chart.clientHeight;
+  const gutter = Math.max(84, Math.min(226, Math.round(w * .235)));
+  return {w, h, gutter, right:w - 12, plotWidth:Math.max(1,w - gutter - 12)};
+}
+function setView(start, span) {
+  if (!model) return;
+  width = clamp(span, 1, model.extent);
+  left = clamp(start, 0, model.extent - width);
+  redraw();
+}
+function setScroll(value) {
+  const max = Math.max(0,(model.tasks.length-1)*rowHeight + Math.max(0,rowHeight-geometry().h+headerHeight));
+  yScroll = clamp(value, 0, max);
+  redraw();
+}
+function zoom(factor, anchor = .5) {
+  const span = clamp(width * factor, 1, model.extent);
+  setView(left + (width-span) * anchor, span);
+}
+function scaleRows(factor, offset = 0) {
+  const old = rowHeight;
+  rowHeight = clamp(rowHeight * factor, 35, Math.max(370,model.mostLayers*23+42));
+  setScroll((yScroll + offset) * (rowHeight / old) - offset);
+}
+function fit() {
+  if (!model) return;
+  rowHeight = defaultRow; yScroll = 0;
+  setView(0, model.extent);
+}
+function redraw() {
+  if (framePending) return;
+  framePending = true;
+  requestAnimationFrame(() => {framePending = false; if (model) draw();});
+}
+function canvasContext(canvas) {
+  const dpr = window.devicePixelRatio || 1, w = canvas.clientWidth, h = canvas.clientHeight;
+  const pixelW = Math.round(w*dpr), pixelH = Math.round(h*dpr);
+  if (canvas.width !== pixelW || canvas.height !== pixelH) {canvas.width = pixelW; canvas.height = pixelH;}
+  const ctx = canvas.getContext('2d'); ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.clearRect(0,0,w,h);
+  return ctx;
+}
+function truncate(ctx, value, max) {
+  if (max < 8) return '';
+  if (ctx.measureText(value).width <= max) return value;
+  let lo=0, hi=value.length;
+  while (lo<hi) {
+    const mid=Math.ceil((lo+hi)/2);
+    if (ctx.measureText(value.slice(0,mid)+'…').width <= max) lo=mid; else hi=mid-1;
+  }
+  return value.slice(0,lo)+'…';
+}
+function lowerBound(array, test) {
+  let lo=0, hi=array.length;
+  while (lo<hi) {const mid=Math.floor((lo+hi)/2); if(test(array[mid])) hi=mid; else lo=mid+1;}
+  return lo;
+}
+function tickValues(range, pixels) {
+  const target = Math.max(1,range / Math.max(2, Math.floor(pixels / 108)));
+  const decade = 10 ** Math.floor(Math.log10(target));
+  return ([1,2,5,10].find(n => n * decade >= target) || 10) * decade;
+}
+function formatTick(value, step) {
+  if (!value) return '0 s';
+  let unit, suffix;
+  if (value >= 1e9) [unit,suffix] = [1e9,' s'];
+  else if (value >= 1e6) [unit,suffix] = [1e6,' ms'];
+  else if (value >= 1e3) [unit,suffix] = [1e3,' µs'];
+  else [unit,suffix] = [1,' ns'];
+  const digits = clamp(Math.ceil(Math.log10(unit / step)),0,9);
+  return (value / unit).toFixed(digits) + suffix;
+}
+function triangle(c,x,y,color) {
+  c.fillStyle=color; c.beginPath(); c.moveTo(x,y-4); c.lineTo(x+4,y); c.lineTo(x,y+4); c.lineTo(x-4,y); c.closePath(); c.fill();
+}
+function draw() {
+  const c=canvasContext(chart), g=geometry(), toX=n=>g.gutter+(n-left)/width*g.plotWidth;
+  hitRows=new Map();
+  c.fillStyle='#121d23'; c.fillRect(0,0,g.w,g.h);
+  c.fillStyle='#16242b'; c.fillRect(0,headerHeight,g.gutter,g.h-headerHeight);
+  c.fillStyle='#1b2a31'; c.fillRect(0,0,g.w,headerHeight);
+  const ui=' "Segoe UI","Microsoft YaHei",system-ui,sans-serif', mono=' Consolas,monospace';
+  c.font='600 12px'+ui; c.fillStyle='#d7e7e6'; c.fillText('任务 / 实例',12,21);
+  const step=tickValues(width,g.plotWidth), first=Math.ceil(left/step)*step;
+  c.font='11px'+mono;
+  c.save(); c.beginPath(); c.rect(g.gutter,0,g.plotWidth+1,g.h); c.clip();
+  for(let k=0;k<200;k++) {
+    const n=first+k*step; if(n>left+width) break;
+    const x=toX(n);
+    c.fillStyle='#30424a'; c.fillRect(Math.round(x),headerHeight-6,1,g.h-headerHeight+6);
+    const label=formatTick(n,step);
+    c.fillStyle='#c8d7d9'; c.fillText(label,clamp(x+4,g.gutter+2,Math.max(g.gutter+2,g.right-c.measureText(label).width)),21);
+  }
+  c.restore();
+  const topRow=Math.floor(yScroll/rowHeight), lastRow=Math.min(model.tasks.length,Math.ceil((yScroll+g.h-headerHeight)/rowHeight));
+  c.save(); c.beginPath(); c.rect(0,headerHeight,g.w,g.h-headerHeight); c.clip();
+  for(let i=topRow;i<lastRow;i++) {
+    const t=model.tasks[i], top=headerHeight+i*rowHeight-yScroll, bottom=top+rowHeight-1;
+    const box={top,bottom,shapes:[]}; hitRows.set(i,box);
+    c.fillStyle='#34454c'; c.fillRect(0,Math.floor(bottom),g.w,1);
+    if (selected && selected.task===t) {c.fillStyle='#79dfc3'; c.fillRect(0,top+4,3,rowHeight-8);}
+    c.font='600 13px'+ui; c.fillStyle='#eef5f4'; c.fillText(truncate(c,t.label,g.gutter-23),12,top+rowHeight*.46);
+    c.font='11px'+mono; c.fillStyle='#a7bdc0'; c.fillText(truncate(c,t.id,g.gutter-23),12,top+rowHeight*.46+15);
+    c.save(); c.beginPath(); c.rect(g.gutter,top,g.plotWidth+1,rowHeight); c.clip();
+    const env=t.envelope;
+    function addShape(e,x1,x2,y1,y2) {box.shapes.push({e,x1,x2,y1,y2});}
+    const observedUntil=env.end ?? model.duration;
+    if (env.start<=left+width && observedUntil>=left) {
+      const a=clamp(toX(env.start),g.gutter,g.right), b=clamp(toX(observedUntil),g.gutter,g.right);
+      const y=top+6,h=rowHeight-12;
+      c.fillStyle='#94d9cc13'; c.fillRect(a,y,Math.max(1,b-a),h);
+      c.strokeStyle=selected===env?'#ffffff':'#6f9991'; c.lineWidth=1;
+      if(env.end===null) c.setLineDash([4,4]);
+      c.beginPath(); c.moveTo(a,y+.5); c.lineTo(b,y+.5); c.moveTo(a,y+h-.5); c.lineTo(b,y+h-.5); c.stroke();
+      c.setLineDash([]);
+      for(const n of [env.start,env.end]) if(n!==null&&n>=left&&n<=left+width) {
+        const x=clamp(toX(n),g.gutter,g.right-1); c.fillStyle='#88c4b6'; c.fillRect(x,y,1,h);
+      }
+      addShape(env,a,b,y,y+h);
+    }
+    const layerCount=Math.max(1,t.layers.length);
+    const pointRoom=t.markers.length?Math.min(18,rowHeight*.23):0;
+    const layerSpace=Math.min(23,(rowHeight-23-pointRoom)/layerCount);
+    const bandH=Math.max(1,Math.min(16,layerSpace*.77));
+    const bandTop=top+10+Math.max(0,(rowHeight-20-pointRoom-layerCount*layerSpace)/2);
+    for(let j=0;j<t.layers.length;j++) {
+      const layer=t.layers[j], y=bandTop+j*layerSpace+(layerSpace-bandH)*.5;
+      const idx=lowerBound(layer,e=>(e.end??observedUntil)>=left);
+      for(let p=idx;p<layer.length;p++) {
+        const e=layer[p]; if(e.start>left+width) break;
+        const x1=clamp(toX(e.start),g.gutter,g.right), x2=clamp(toX(e.end??observedUntil),g.gutter,g.right);
+        const length=Math.max(1.5,x2-x1), color=categoryColor(e.category);
+        if(e.end===null) {
+          c.strokeStyle=color; c.setLineDash([3,3]); c.strokeRect(x1+.5,y+.5,length,bandH); c.setLineDash([]);
+        } else {
+          c.fillStyle=color; c.fillRect(Math.min(x1,g.right-1),y,length,bandH);
+        }
+        if(e===selected) {c.strokeStyle='#fff'; c.lineWidth=2; c.strokeRect(x1,y-1,length,bandH+2); c.lineWidth=1;}
+        if(length>50 && bandH>=12) {c.font='11px'+ui;c.fillStyle=e.end===null?'#e5efed':'#132129'; c.fillText(truncate(c,e.label,length-8),x1+4,y+bandH/2+3.5);}
+        addShape(e,x1,Math.min(g.right,x1+length),y,y+bandH);
+      }
+    }
+    const markY=bottom-12;
+    const markerIndex=lowerBound(t.markers,e=>e.start>=left);
+    for(let j=markerIndex;j<t.markers.length;j++) {
+      const e=t.markers[j]; if(e.start>left+width) break;
+      const x=toX(e.start);
+      triangle(c,x,markY,e===selected?'#ffffff':categoryColor(e.category));
+      addShape(e,x,x,markY-4,markY+4);
+    }
+    c.restore();
+  }
+  c.restore();
+  c.fillStyle='#456069'; c.fillRect(g.gutter-1,0,1,g.h); c.fillRect(0,headerHeight-1,g.w,1);
+  if(!model.tasks.length) {
+    c.fillStyle='#acc2c2'; c.font='14px'+ui; c.fillText('数据中没有任务。',g.gutter+12,headerHeight+35);
+  }
+  if(selectionBox) {
+    const a=Math.min(...selectionBox), b=Math.max(...selectionBox);
+    c.fillStyle='#69d4bd42'; c.fillRect(a,headerHeight,b-a,g.h-headerHeight);
+    c.strokeStyle='#83e1c6'; c.strokeRect(a,headerHeight,b-a,g.h-headerHeight);
+  }
+  if(hover && !drag && hover.x>=g.gutter && hover.x<=g.right) {
+    c.strokeStyle='#b7d6d499'; c.setLineDash([3,4]); c.beginPath(); c.moveTo(hover.x,headerHeight);c.lineTo(hover.x,g.h);c.stroke();c.setLineDash([]);
+  }
+  $('xscale').textContent=shortNumber(model.extent/width)+'×';
+  $('window-label').textContent='窗口 '+time(Math.round(left),true)+' – '+time(Math.round(left+width),true);
+  if(model.metrics.length) drawMetrics(g,step,first);
+  drawOverview();
+}
+function metricNumber(v) {
+  return v!==0 && Math.abs(v)<.001 ? v.toExponential(2) : Number(v.toFixed(3)).toString();
+}
+function metricPanel() {
+  const ms=model.metrics, section=$('metric-panel'), toggles=$('metric-toggles');
+  // Give the hardware plots the space left by traces with only a few tasks.
+  chart.style.maxHeight=ms.length ? (headerHeight+Math.max(2,model.tasks.length)*defaultRow+1)+'px' : '';
+  section.hidden=!ms.length; toggles.replaceChildren();
+  if(!ms.length) return;
+  const periods=[...new Set(ms.filter(m=>m.interval).map(m=>m.interval))].sort((a,b)=>a-b);
+  $('metric-info').textContent=periods.length ? '采样间隔 '+periods.map(n=>time(n)).join(' / ') : '采样间隔见各指标';
+  for(const m of ms) {
+    const label=mk('label'), input=mk('input');
+    input.type='checkbox'; input.checked=true; input.setAttribute('aria-label',m.label);
+    label.style.setProperty('--line',m.color);
+    label.title=[m.description,m.source].filter(Boolean).join(' · ');
+    label.append(input,document.createTextNode(m.label+' ('+m.unit+')'));
+    input.onchange=()=>{m.visible=input.checked;hideHover();sizeMetricChart();};
+    toggles.append(label);
+  }
+  sizeMetricChart();
+}
+function sizeMetricChart() {
+  const number=model.metrics.filter(m=>m.visible).length;
+  metricChart.style.height=(Math.max(1,number)*metricRowHeight+metricFooter)+'px';
+  redraw();
+}
+function nearestMetricPoint(m,at,pixelNs) {
+  const points=m.samples, pos=lowerBound(points,p=>p.at>=at);
+  let nearest=points[pos];
+  if(pos && (!nearest || at-points[pos-1].at<=nearest.at-at)) nearest=points[pos-1];
+  if(!nearest) return null;
+  // Do not borrow a distant value across a recording gap or outside acquisition.
+  const distance=Math.abs(nearest.at-at), inside=at>=points[0].at && at<=points[points.length-1].at;
+  const tolerance=inside && m.cadence ? m.cadence*1.25 : pixelNs*3;
+  return distance<=Math.max(1,tolerance)?nearest:null;
+}
+function drawMetrics(g,step,first) {
+  const c=canvasContext(metricChart), h=metricChart.clientHeight;
+  const visible=model.metrics.filter(m=>m.visible), bottom=h-metricFooter;
+  const toX=n=>g.gutter+(n-left)/width*g.plotWidth;
+  c.fillStyle='#101a20';c.fillRect(0,0,g.w,h);
+  c.fillStyle='#16242b';c.fillRect(0,0,g.gutter,bottom);
+  c.fillStyle='#1b2a31';c.fillRect(0,bottom,g.w,metricFooter);
+  c.font='11px Consolas,monospace';
+  for(let n=first,k=0;k<200 && n<=left+width;n=first+(++k)*step) {
+    const x=toX(n), label=formatTick(n,step);
+    c.fillStyle='#253941';c.fillRect(Math.round(x),0,1,bottom);
+    c.fillStyle='#c8d7d9';
+    c.fillText(label,clamp(x+4,g.gutter+2,Math.max(g.gutter+2,g.right-c.measureText(label).width)),h-5);
+  }
+  if(!visible.length) {c.fillStyle='#aabdc1';c.fillText('勾选指标以显示曲线',12,32);return;}
+  for(let i=0;i<visible.length;i++) {
+    const m=visible[i], y=i*metricRowHeight, top=y+8, base=y+metricRowHeight-9;
+    const toY=v=>base-(v-m.min)/(m.max-m.min)*(base-top);
+    c.fillStyle='#31434a';c.fillRect(0,y,g.w,1);
+    c.fillStyle=m.color;c.fillRect(8,y+22,3,15);
+    c.font='600 12px "Segoe UI","Microsoft YaHei",sans-serif';
+    c.fillStyle='#edf5f4';c.fillText(truncate(c,m.label,g.gutter-29),16,y+32);
+    c.font='11px Consolas,monospace';c.fillStyle='#a7bdc0';
+    const cadence=m.cadence ? ' · '+(m.interval?'':'约 ')+time(m.cadence) : '';
+    c.fillText(truncate(c,m.unit+cadence,g.gutter-29),16,y+49);
+    for(const [value,tick] of [[m.max,top],[m.min,base]]) {
+      c.fillStyle='#25383f';c.fillRect(g.gutter,tick,g.plotWidth,1);
+      c.fillStyle='#a7bdc0';const str=metricNumber(value);
+      c.fillText(str,g.gutter-6-c.measureText(str).width,tick+(tick===top?6:1));
+    }
+    c.save();c.beginPath();c.rect(g.gutter,top-2,g.plotWidth+1,base-top+4);c.clip();
+    const points=m.samples;
+    const start=Math.max(0,lowerBound(points,p=>p.at>=left)-1);
+    const end=Math.min(points.length,lowerBound(points,p=>p.at>left+width)+1);
+    let prior=null;const isolated=[];
+    c.beginPath();c.strokeStyle=m.color;c.lineWidth=1.5;
+    for(let k=start;k<end;k++) {
+      const p=points[k];
+      if(p.value===null) {prior=null;continue;}
+      const linked=prior && (!m.cadence || p.at-prior.at<=2.5*m.cadence);
+      const x=toX(p.at), v=toY(p.value);
+      if(linked) c.lineTo(x,v);
+      else {c.moveTo(x,v);isolated.push(p);}
+      // Show the measured positions individually when zoomed in.
+      if(linked && (end-start)*9<g.plotWidth) isolated.push(p);
+      prior=p;
+    }
+    c.stroke();c.lineWidth=1;c.fillStyle=m.color;
+    for(const p of isolated) c.fillRect(toX(p.at)-1.5,toY(p.value)-1.5,3,3);
+    if(!m.count) {
+      c.font='12px "Segoe UI",sans-serif';c.fillStyle='#a7bdc0';
+      c.fillText(points.length?'此指标的采样值均缺失':'此指标没有采样点',g.gutter+10,y+39);
+    }
+    c.restore();
+  }
+  c.fillStyle='#456069';c.fillRect(g.gutter-1,0,1,h);
+  if(selectionBox) {
+    const a=Math.min(...selectionBox),b=Math.max(...selectionBox);
+    c.fillStyle='#69d4bd42';c.fillRect(a,0,b-a,bottom);
+  }
+  if(hover && !drag && hover.x>=g.gutter && hover.x<=g.right) {
+    c.strokeStyle='#b7d6d499';c.setLineDash([3,4]);c.beginPath();c.moveTo(hover.x,0);c.lineTo(hover.x,bottom);c.stroke();c.setLineDash([]);
+  }
+}
+function metricAt(pos) {
+  const g=geometry();
+  if(pos.x<g.gutter || pos.x>g.right || pos.y<0) return null;
+  const m=model.metrics.filter(m=>m.visible)[Math.floor(pos.y/metricRowHeight)];
+  if(!m) return null;
+  const at=left+(pos.x-g.gutter)/g.plotWidth*width;
+  return {m,at,point:nearestMetricPoint(m,at,width/g.plotWidth)};
+}
+function metricLines(hit) {
+  const {m,at,point}=hit, lines=[m.label];
+  if(point) {
+    lines.push('采样时刻  '+time(point.at,true),'读数  '+(point.value===null?'缺失':metricNumber(point.value)+' '+m.unit));
+  } else lines.push('光标时刻  '+time(at,true),'该处没有采样');
+  if(m.cadence) lines.push((m.interval?'采样间隔  ':'采样间隔中位数  ')+time(m.cadence));
+  if(m.source) lines.push('来源  '+m.source);
+  if(m.description) lines.push(m.description);
+  return lines;
+}
+function drawOverview() {
+  const c=canvasContext(overview), w=overview.clientWidth, h=overview.clientHeight;
+  c.fillStyle='#10191e'; c.fillRect(0,0,w,h);
+  if(model.overviewSize!==w) {
+    const bins=Math.max(1,Math.min(500,Math.floor(w/3))), delta=new Float64Array(bins+1);
+    for(const task of model.tasks) for(const e of task.events) {
+      const a=clamp(Math.floor(e.start/model.extent*bins),0,bins-1);
+      const b=clamp(Math.ceil((e.end??e.start)/model.extent*bins),a+1,bins);
+      delta[a]++; delta[b]--;
+    }
+    let cur=0, peak=1;
+    const values=[];
+    for(let i=0;i<bins;i++) {cur+=delta[i];values.push(cur);peak=Math.max(peak,cur);}
+    model.overviewData=values.map(v=>v/peak); model.overviewSize=w;
+  }
+  const values=model.overviewData;
+  c.fillStyle='#558e88'; values.forEach((v,i)=>{const y=(h-6)*v;c.fillRect(i*w/values.length,h-2-y,Math.max(1,w/values.length),y);});
+  const x=left/model.extent*w, x2=(left+width)/model.extent*w;
+  c.fillStyle='#05090985';c.fillRect(0,0,x,h);c.fillRect(x2,0,w-x2,h);
+  c.fillStyle='#76d8bd24';c.fillRect(x,0,x2-x,h);
+  c.strokeStyle='#92dfc9';c.strokeRect(x+.5,.5,Math.max(1,x2-x-1),h-1);
+  c.fillStyle='#a3e9d3';for(const v of [x,x2])c.fillRect(clamp(v-1,0,w-2),h*.27,2,h*.46);
+}
+function findHit(x,y) {
+  const g=geometry();
+  if(y<headerHeight) return null;
+  const i=Math.floor((y-headerHeight+yScroll)/rowHeight), row=hitRows.get(i);
+  if(!row) return null;
+  if(x<g.gutter) return {event:model.tasks[i].envelope,edge:''};
+  let winner=null, score=Infinity;
+  for(const s of row.shapes) {
+    const e=s.e, inX=x>=s.x1-3 && x<=s.x2+3, inY=y>=s.y1-3 && y<=s.y2+3;
+    if(!inX||!inY) continue;
+    const dist=e.type==='marker'?Math.abs(x-s.x1):Math.abs(y-(s.y1+s.y2)/2)*.2;
+    const weight=(e.type==='task'?1000:0)+dist;
+    if(weight>=score) continue;
+    const startX=g.gutter+(e.start-left)/width*g.plotWidth;
+    const endX=e.end===null?Infinity:g.gutter+(e.end-left)/width*g.plotWidth;
+    const edge=e.type==='marker'?'':Math.abs(x-startX)<4?'开始':Math.abs(x-endX)<4?'结束':'';
+    winner={event:e,edge}; score=weight;
+  }
+  return winner;
+}
+function typeName(e) {return e.type==='task'?'任务外框':(model.categories.get(e.category)||e.category);}
+function eventLines(e) {
+  const lines=[e.task.label+'  /  '+typeName(e)];
+  if(e.type!=='task') lines.push(e.label);
+  if(e.track) lines.push('轨道  '+e.track);
+  if(e.type==='marker') lines.push('节点  '+time(e.start,true));
+  else {
+    lines.push('开始  '+time(e.start,true), '结束  '+(e.end===null?'未记录':time(e.end,true)));
+    if(e.end!==null) lines.push('持续  '+time(e.end-e.start,true));
+  }
+  return lines;
+}
+function tooltip(hit, ev) {
+  if(!hit) {tip.hidden=true;return;}
+  const lines=eventLines(hit.event);
+  if(hit.edge) lines.unshift(hit.edge+'节点');
+  showTip(lines,ev);
+}
+function showTip(lines,ev) {
+  tip.textContent=lines.join('\n');tip.hidden=false;
+  const tw=tip.offsetWidth, th=tip.offsetHeight;
+  tip.style.left=clamp(ev.clientX+13,4,Math.max(4,innerWidth-tw-6))+'px';
+  tip.style.top=(ev.clientY+th+18>innerHeight?Math.max(4,ev.clientY-th-9):ev.clientY+14)+'px';
+}
+function selectEvent(e) {
+  selected=e;
+  $('selection-title').textContent=e.label;
+  const content=$('selection');content.replaceChildren();
+  const fields=mk('div');fields.className='fields';
+  const items=[['任务',e.task.label],['实例',e.task.id],['类型',typeName(e)]];
+  if(e.track) items.push(['轨道',e.track]);
+  if(e.type==='marker') items.push(['相对时刻',time(e.start,true)]);
+  else {
+    items.push(['开始',time(e.start,true)],['结束',e.end===null?'未记录':time(e.end,true)]);
+    if(e.end!==null) items.push(['持续',time(e.end-e.start,true)]);
+  }
+  for(const [key,value] of items) {const item=mk('span');item.append(mk('b',key),document.createTextNode(value));fields.append(item);}
+  content.append(fields);
+  if(e.metadata && Object.keys(e.metadata).length) {
+    const extra=mk('details');extra.className='details-extra';
+    extra.append(mk('summary','原始属性'),mk('pre',JSON.stringify(e.metadata,null,2)));content.append(extra);
+  }
+  $('focus').disabled=false;redraw();
+}
+function focusEvent(e) {
+  if(!e) return;
+  selectEvent(e);
+  const duration=e.end===null?0:e.end-e.start;
+  // A point has no natural zoom width; preserve a narrower existing window.
+  const span=duration>0?Math.max(1,duration*1.15):Math.max(1,Math.min(width, model.extent/80));
+  setView(e.start+duration/2-span/2,span);
+  const available=geometry().h-headerHeight, y=e.task.index*rowHeight;
+  if(y<yScroll || y+rowHeight>yScroll+available) setScroll(y-Math.max(0,(available-rowHeight)/2));
+}
+function coords(ev, el) {
+  const b=el.getBoundingClientRect();return {x:ev.clientX-b.left,y:ev.clientY-b.top};
+}
+function hideHover() {tip.hidden=true;hover=null;redraw();}
+function searchEvents() {
+  const query=$('search').value.trim().toLocaleLowerCase(), words=query.split(/\s+/).filter(Boolean);
+  matches=model.entries.filter(e=>{
+    if(!words.length) return true;
+    const text=[e.label,e.task.id,e.task.label,e.track,e.category,typeName(e)].join(' ').toLocaleLowerCase();
+    return words.every(word=>text.includes(word));
+  });indexPage=0;renderIndex();
+}
+function renderIndex() {
+  const list=$('index-list');list.replaceChildren();list.scrollTop=0;
+  const start=indexPage*pageSize,end=Math.min(start+pageSize,matches.length);
+  for(let i=start;i<end;i++) {
+    const e=matches[i], line=mk('button');line.className='entry';
+    const text=mk('div');text.append(mk('strong',e.label),mk('small',[e.task.label,e.track,typeName(e)].filter(Boolean).join(' · ')));
+    line.append(text,mk('time',time(e.start,true)));
+    line.onclick=()=>{$('index').close();focusEvent(e);chart.focus({preventScroll:true});};
+    list.append(line);
+  }
+  if(!matches.length) list.append(mk('p','没有匹配的事件。'));
+  $('matches').textContent=matches.length?(start+1)+'–'+end+' / '+matches.length:'0 个事件';
+  $('prev').disabled=indexPage===0;$('next').disabled=end===matches.length;
+}
+function useData(raw) {
+  const next=load(raw);
+  model=next; selected=null; hover=null; drag=null; overviewDrag=null;selectionBox=null;tip.hidden=true;
+  $('dataset-title').textContent=model.title;
+  $('stats').textContent=model.tasks.length+' 个任务  ·  '+(model.entries.length-model.tasks.length)+' 个事件  ·  观测跨度 '+time(model.duration,true);
+  $('status').textContent='';
+  $('notes').hidden=!model.description;$('description').textContent=model.description||'';
+  $('selection-title').textContent='事件详情';$('selection').textContent='选择时间线上的区间或节点，或使用「查找事件」定位重叠记录。';
+  $('focus').disabled=true;
+  const legend=$('legend');legend.replaceChildren();
+  const item=(label,color,isOutline=false)=>{
+    const entry=mk('span'),k=mk('i');k.className='swatch';
+    if(isOutline) k.style.border='1px solid '+color;else k.style.backgroundColor=color;
+    entry.append(k,document.createTextNode(label));legend.append(entry);
+  };
+  item('任务外框','#88c4b6',true);
+  if(model.entries.some(e=>e.end===null)) {
+    const entry=mk('span'),line=mk('i');line.className='swatch';line.style.border='1px dashed #88c4b6';
+    entry.append(line,document.createTextNode('虚线表示结束未记录，延伸至观测边界'));legend.append(entry);
+  }
+  for (const [cat,label] of model.categories) item(label,categoryColor(cat));
+  metricPanel();
+  fit();$('search').value='';matches=[];
+}
+function startPlotDrag(ev) {
+  if(!model || ev.button!==0) return;
+  const el=ev.currentTarget, p=coords(ev,el),g=geometry();
+  el.focus({preventScroll:true});el.setPointerCapture(ev.pointerId);hideHover();
+  drag={p,id:ev.pointerId,oldLeft:left,oldY:yScroll,moved:false,select:ev.shiftKey && p.x>=g.gutter};
+  el.classList.add('grabbing');
+  if(drag.select) selectionBox=[clamp(p.x,g.gutter,g.right),clamp(p.x,g.gutter,g.right)];
+}
+function movePlotPointer(ev) {
+  if(!model) return;
+  const el=ev.currentTarget, p=coords(ev,el),g=geometry();
+  if(drag) {
+    if(drag.id!==ev.pointerId) return;
+    const dx=p.x-drag.p.x,dy=p.y-drag.p.y;
+    if(Math.hypot(dx,dy)>3) drag.moved=true;
+    if(!drag.moved) return;
+    if(drag.select) {selectionBox[1]=clamp(p.x,g.gutter,g.right);redraw();}
+    else {
+      if(drag.p.x>=g.gutter) setView(drag.oldLeft-dx/g.plotWidth*width,width);
+      if(el===chart && drag.p.y>=headerHeight) setScroll(drag.oldY-dy);
+    }
+    return;
+  }
+  hover=p;
+  if(el===metricChart) {
+    const hit=metricAt(p); if(hit) showTip(metricLines(hit),ev);else tip.hidden=true;
+  } else tooltip(findHit(p.x,p.y),ev);
+  redraw();
+}
+function finishDrag(ev,cancelled) {
+  if(!drag||drag.id!==ev.pointerId) return;
+  const el=ev.currentTarget,p=coords(ev,el),g=geometry();
+  if(!cancelled) {
+    if(drag.select && drag.moved && Math.abs(selectionBox[1]-selectionBox[0])>=3) {
+      const [a,b]=selectionBox.slice().sort((x,y)=>x-y);
+      setView(left+(a-g.gutter)/g.plotWidth*width,(b-a)/g.plotWidth*width);
+    } else if(!drag.moved) {
+      if(el===chart) {
+        const hit=findHit(p.x,p.y);if(hit)selectEvent(hit.event);
+      } else {
+        const hit=metricAt(p);
+        if(hit) {
+          selected=null;$('selection-title').textContent=hit.m.label;
+          $('selection').replaceChildren(...metricLines(hit).slice(1).map(line=>mk('p',line)));
+          $('focus').disabled=true;
+        }
+      }
+    }
+  }
+  drag=null;selectionBox=null;el.classList.remove('grabbing');hideHover();
+}
+function plotWheel(ev) {
+  if(!model) return;
+  const el=ev.currentTarget;
+  if(el===metricChart && !ev.ctrlKey && !ev.metaKey && !ev.shiftKey && !ev.deltaX) return;
+  ev.preventDefault();hideHover();
+  const {x,y}=coords(ev,el),g=geometry(), unit=ev.deltaMode===1?16:ev.deltaMode===2?g.h:1;
+  const dx=ev.deltaX*unit,dy=ev.deltaY*unit;
+  if(ev.ctrlKey||ev.metaKey) {
+    if(el===chart && x<g.gutter) scaleRows(Math.exp(-clamp(dy,-200,200)*.005),Math.max(0,y-headerHeight));
+    else zoom(Math.exp(clamp(dy,-200,200)*.005),clamp((x-g.gutter)/g.plotWidth,0,1));
+  } else if(ev.shiftKey) setView(left+(dx||dy)/g.plotWidth*width,width);
+  else {if(dx) setView(left+dx/g.plotWidth*width,width);if(dy && el===chart) setScroll(yScroll+dy);}
+}
+function plotKey(ev) {
+  if(!model) return;
+  switch(ev.key) {
+    case 'ArrowLeft':setView(left-width*.1,width);break;
+    case 'ArrowRight':setView(left+width*.1,width);break;
+    case 'ArrowUp':setScroll(yScroll-rowHeight*.5);break;
+    case 'ArrowDown':setScroll(yScroll+rowHeight*.5);break;
+    case '+':case '=':zoom(.5);break;
+    case '-':zoom(2);break;
+    case 'Home':fit();break;
+    case 'Escape':hideHover();break;
+    default:return;
+  }ev.preventDefault();
+}
+for(const el of [chart,metricChart]) {
+  el.addEventListener('pointerdown',startPlotDrag);
+  el.addEventListener('pointermove',movePlotPointer);
+  el.addEventListener('pointerup',ev=>finishDrag(ev,false));
+  el.addEventListener('pointercancel',ev=>finishDrag(ev,true));
+  el.addEventListener('lostpointercapture',ev=>finishDrag(ev,true));
+  el.addEventListener('pointerleave',()=>{if(!drag)hideHover();});
+  el.addEventListener('dblclick',fit);
+  el.addEventListener('wheel',plotWheel,{passive:false});
+  el.addEventListener('keydown',plotKey);
+}
+overview.addEventListener('pointerdown',ev=>{
+  if(!model || ev.button!==0) return;
+  const w=overview.clientWidth,x=coords(ev,overview).x,a=left/model.extent*w,b=(left+width)/model.extent*w;
+  // On tiny windows keep a draggable center even when the handles nearly coincide.
+  const handle=Math.min(8,(b-a)*.3);
+  let mode=Math.abs(x-a)<=handle?'left':Math.abs(x-b)<=handle?'right':'move';
+  if(mode==='move' && (x<a||x>b)) setView(x/w*model.extent-width/2,width);
+  overviewDrag={mode,x,id:ev.pointerId,start:left,end:left+width,span:width};
+  overview.setPointerCapture(ev.pointerId);overview.classList.add('grabbing');
+});
+overview.addEventListener('pointermove',ev=>{
+  if(!overviewDrag||overviewDrag.id!==ev.pointerId)return;
+  const d=overviewDrag,dx=(coords(ev,overview).x-d.x)/overview.clientWidth*model.extent;
+  if(d.mode==='left') {const a=clamp(d.start+dx,0,d.end-1);setView(a,d.end-a);}
+  else if(d.mode==='right') {const b=clamp(d.end+dx,d.start+1,model.extent);setView(d.start,b-d.start);}
+  else setView(d.start+dx,d.span);
+});
+function stopOverview() {overviewDrag=null;overview.classList.remove('grabbing');}
+overview.addEventListener('pointerup',stopOverview);overview.addEventListener('lostpointercapture',stopOverview);
+$('xplus').onclick=()=>model && zoom(.5);$('xminus').onclick=()=>model && zoom(2);
+$('yplus').onclick=()=>model && scaleRows(1.3);$('yminus').onclick=()=>model && scaleRows(1/1.3);
+$('fit').onclick=fit;$('focus').onclick=()=>focusEvent(selected);
+$('browse').onclick=()=>{if(model) {searchEvents();$('index').showModal();$('search').focus();}};
+$('search').addEventListener('input',searchEvents);
+$('prev').onclick=()=>{indexPage--;renderIndex();};$('next').onclick=()=>{indexPage++;renderIndex();};
+$('close-index').onclick=()=>$('index').close();
+$('open-file').addEventListener('change',async ev=>{
+  const file=ev.target.files[0];if(!file) return;
+  try {useData(JSON.parse(await file.text()));} catch(error) {$('status').textContent='无法读取文件。'+error.message;}
+  ev.target.value='';
+});
+new ResizeObserver(redraw).observe(chart);
+const embedded = $('waveform-data').textContent.trim();
+try {
+  if (embedded.startsWith('_')) useData({schema_version:1,title:'打开数据文件以查看任务波形',time_unit:'ns',tasks:[]});
+  else useData(JSON.parse(embedded));
+}
+catch(error) {$('status').textContent='请打开标准时间线 JSON。'+error.message;}
+</script>
+</body>
+</html>
