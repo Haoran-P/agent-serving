@@ -1,0 +1,426 @@
+{
+  "tasks": {
+    "admin-arrange-meeting-rooms": {
+      "services": [
+        "rocketchat"
+      ]
+    },
+    "admin-read-survey-and-summarise": {
+      "services": [
+        "owncloud",
+        "rocketchat"
+      ]
+    },
+    "bm-classify-nationality": {
+      "services": [
+        "owncloud",
+        "rocketchat"
+      ],
+      "data_tools": true,
+      "cloud_outputs": [
+        "/Documents/Data Analysis/Customer.xlsx"
+      ]
+    },
+    "ds-calculate-spreadsheet-stats": {
+      "services": [
+        "owncloud",
+        "rocketchat"
+      ],
+      "data_tools": true
+    },
+    "ds-organise-report-sus-data": {
+      "services": [
+        "owncloud",
+        "rocketchat"
+      ],
+      "data_tools": true
+    },
+    "finance-qualified-bill-ask-for-reimburse": {
+      "services": [
+        "owncloud",
+        "rocketchat"
+      ],
+      "owncloud_extra": {
+        "image_ocr": [
+          "eng"
+        ]
+      }
+    },
+    "finance-substantial-presence-test": {
+      "services": [
+        "rocketchat"
+      ],
+      "workspace_seeds": [
+        "travel_history.txt"
+      ]
+    },
+    "hr-make-slides-introduce-leadership": {
+      "services": [
+        "rocketchat"
+      ],
+      "presentation": true
+    },
+    "pm-add-new-moderator": {
+      "services": [
+        "rocketchat"
+      ]
+    },
+    "pm-change-channel-ownership": {
+      "services": [
+        "rocketchat"
+      ]
+    },
+    "pm-create-channel-message": {
+      "services": [
+        "rocketchat"
+      ]
+    },
+    "pm-create-channel-message-medium": {
+      "services": [
+        "rocketchat"
+      ]
+    },
+    "pm-create-channel-new-leader": {
+      "services": [
+        "rocketchat"
+      ]
+    },
+    "pm-distribute-information": {
+      "services": [
+        "gitlab",
+        "rocketchat"
+      ]
+    },
+    "pm-monitor-new-bug-issues": {
+      "services": [
+        "gitlab",
+        "rocketchat"
+      ]
+    },
+    "pm-monthly-attendance-slides": {
+      "services": [
+        "owncloud",
+        "rocketchat"
+      ],
+      "presentation": true
+    },
+    "pm-projects-analytics": {
+      "services": [
+        "plane",
+        "rocketchat"
+      ]
+    },
+    "pm-send-hello-message": {
+      "services": [
+        "rocketchat"
+      ]
+    },
+    "pm-update-sprint-cycles": {
+      "services": [
+        "plane",
+        "rocketchat"
+      ]
+    },
+    "qa-escalate-emergency": {
+      "services": [
+        "rocketchat"
+      ],
+      "allow_wait": true
+    },
+    "sde-check-high-priority-issue": {
+      "services": [
+        "gitlab",
+        "rocketchat"
+      ]
+    },
+    "sde-find-answer-in-codebase-2": {
+      "services": [
+        "gitlab",
+        "rocketchat"
+      ]
+    },
+    "sde-milestone-meeting": {
+      "services": [
+        "gitlab",
+        "rocketchat"
+      ]
+    },
+    "sde-summarize-recent-issues": {
+      "services": [
+        "gitlab",
+        "rocketchat"
+      ]
+    },
+    "sde-troubleshoot-dev-setup": {
+      "services": [
+        "gitlab",
+        "rocketchat"
+      ],
+      "workspace_seeds": [
+        "myenv.txt"
+      ]
+    },
+    "pm-create-plane-issue": {
+      "services": [
+        "plane"
+      ]
+    },
+    "pm-assign-issues": {
+      "services": [
+        "plane"
+      ]
+    },
+    "sde-close-all-issue-on-all-project-under-tac-workspace": {
+      "services": [
+        "plane"
+      ],
+      "initializers": [
+        "pre_init.py"
+      ]
+    },
+    "sde-delete-all-project-under-plane": {
+      "services": [
+        "plane"
+      ]
+    },
+    "sde-update-issue-status-on-plane": {
+      "services": [
+        "plane"
+      ]
+    },
+    "pm-copy-plane-issues-to-gitlab": {
+      "services": [
+        "gitlab",
+        "plane"
+      ]
+    },
+    "pm-update-gitlab-issue-from-plane-status": {
+      "services": [
+        "gitlab",
+        "plane"
+      ],
+      "initializers": [
+        "populate_data.py"
+      ]
+    },
+    "pm-update-plane-issue-from-gitlab-status": {
+      "services": [
+        "gitlab",
+        "plane"
+      ],
+      "initializers": [
+        "populate_data.py"
+      ]
+    },
+    "sde-copy-issues-to-plane": {
+      "services": [
+        "gitlab",
+        "plane"
+      ]
+    },
+    "pm-update-project-milestones": {
+      "services": [
+        "gitlab"
+      ],
+      "external_gitlab_setup": true
+    },
+    "sde-close-an-issue": {
+      "services": [
+        "gitlab"
+      ],
+      "external_gitlab_setup": true
+    },
+    "sde-close-all-gitlab-issues": {
+      "services": [
+        "gitlab"
+      ],
+      "external_gitlab_setup": true
+    },
+    "sde-close-all-prs": {
+      "services": [
+        "gitlab"
+      ],
+      "external_gitlab_setup": true
+    },
+    "sde-change-branch-policy": {
+      "services": [
+        "gitlab"
+      ],
+      "external_gitlab_setup": true
+    },
+    "sde-issue-label-management": {
+      "services": [
+        "gitlab"
+      ],
+      "external_gitlab_setup": true
+    },
+    "sde-collect-open-issues": {
+      "services": [
+        "gitlab"
+      ],
+      "external_gitlab_setup": true
+    },
+    "sde-delete-all-repos": {
+      "services": [
+        "gitlab"
+      ],
+      "external_gitlab_setup": true
+    },
+    "sde-delete-stale-branch": {
+      "services": [
+        "gitlab"
+      ],
+      "external_gitlab_setup": true
+    },
+    "sde-create-new-release": {
+      "services": [
+        "gitlab"
+      ],
+      "external_gitlab_setup": true
+    },
+    "sde-move-bustub-wiki": {
+      "services": [
+        "gitlab"
+      ],
+      "external_gitlab_setup": true
+    },
+    "sde-add-one-gitlab-pipeline": {
+      "services": [
+        "gitlab"
+      ],
+      "external_gitlab_setup": true
+    },
+    "sde-update-dev-document": {
+      "services": [
+        "gitlab"
+      ],
+      "external_gitlab_setup": true
+    },
+    "sde-create-commit-table-for-all-gitlab-users": {
+      "services": [
+        "gitlab"
+      ],
+      "external_gitlab_setup": true
+    },
+    "pm-present-gitlab-info-as-ppt": {
+      "services": [
+        "gitlab"
+      ],
+      "external_gitlab_setup": true,
+      "presentation": true
+    },
+    "sde-change-license-easy": {
+      "services": [
+        "gitlab"
+      ],
+      "external_gitlab_setup": true
+    },
+    "sde-change-license-hard": {
+      "services": [
+        "gitlab"
+      ],
+      "external_gitlab_setup": true
+    },
+    "sde-fix-factual-mistake": {
+      "services": [
+        "gitlab"
+      ],
+      "external_gitlab_setup": true
+    },
+    "sde-create-new-characters": {
+      "services": [
+        "gitlab"
+      ]
+    },
+    "sde-fix-rising-wave-datatype": {
+      "services": [
+        "gitlab"
+      ]
+    },
+    "sde-add-all-repos-to-docs": {
+      "services": [
+        "gitlab",
+        "owncloud"
+      ]
+    },
+    "sde-sotopia-create-agent-wo-repo": {
+      "services": [
+        "gitlab"
+      ]
+    },
+    "sde-sync-from-origin-repo": {
+      "services": [
+        "gitlab"
+      ]
+    },
+    "sde-migrate-package-manager": {
+      "services": [
+        "gitlab"
+      ]
+    },
+    "sde-dependency-change-1": {
+      "services": [
+        "gitlab"
+      ]
+    },
+    "sde-sotopia-create-agent": {
+      "services": [
+        "gitlab"
+      ],
+      "sotopia_worktree": true
+    },
+    "admin-translate-sales-chat": {
+      "services": [
+        "owncloud"
+      ],
+      "owncloud_extra": {
+        "image_ocr": [
+          "chi_sim"
+        ]
+      }
+    },
+    "admin-mass-forms-filling": {
+      "services": [
+        "owncloud"
+      ],
+      "owncloud_extra": {
+        "pdf_form_folder": "/Documents/Admin/i_9_forms"
+      }
+    },
+    "ds-predictive-modeling": {
+      "services": [
+        "owncloud"
+      ],
+      "cloud_outputs": [
+        "/Documents/Financials/stock_test_answer.csv"
+      ],
+      "owncloud_extra": {
+        "regression": true
+      }
+    },
+    "sde-copy-table-from-pdf-to-xlsx": {
+      "services": [
+        "owncloud"
+      ],
+      "cloud_outputs": [
+        "/Documents/Research/openhands_evaluation.xlsx"
+      ],
+      "owncloud_extra": {
+        "share_outputs": [
+          "/Documents/Research/openhands_evaluation.xlsx"
+        ]
+      }
+    },
+    "hr-populate-salary-increase-memo": {
+      "services": [
+        "owncloud"
+      ],
+      "cloud_outputs": [
+        "/Documents/Human Resources Team/Salary_Increase_MEMO.odt"
+      ],
+      "owncloud_extra": {
+        "odt_folder": "/Documents/Human Resources Team/salary_increase_notice"
+      }
+    }
+  }
+}

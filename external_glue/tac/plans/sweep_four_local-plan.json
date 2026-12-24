@@ -1,0 +1,504 @@
+{
+  "revision": "98b68ef82a47690c316f42fddb05baafaab56851",
+  "service": "owncloud",
+  "tasks": {
+    "admin-make-spreadsheet": {
+      "status": "run",
+      "reason": null,
+      "requirements": [
+        "pdf"
+      ],
+      "workspace_seeds": [
+        "drinks_survey.csv"
+      ],
+      "outputs": [
+        "drinks_survey.csv"
+      ],
+      "refs": {},
+      "notes": ""
+    },
+    "admin-mass-forms-filling": {
+      "status": "skip",
+      "reason": "Requires filling PDF form fields and uploading one file per employee to real ownCloud.",
+      "requirements": [
+        "pdf_forms",
+        "cloud_write"
+      ],
+      "workspace_seeds": [],
+      "outputs": [
+        "owncloud:/Documents/Admin/i_9_forms/"
+      ],
+      "refs": {},
+      "notes": ""
+    },
+    "admin-remove-pages-pdf": {
+      "status": "run",
+      "reason": null,
+      "requirements": [
+        "pdf"
+      ],
+      "workspace_seeds": [],
+      "outputs": [
+        "openhands_short.pdf"
+      ],
+      "refs": {
+        "/utils/expected_openhands_short.pdf": "expected_openhands_short.pdf"
+      },
+      "notes": ""
+    },
+    "admin-translate-sales-chat": {
+      "status": "skip",
+      "reason": "Requires Chinese screenshot OCR or image-capable inference, neither validated for the current tool runner.",
+      "requirements": [
+        "image_ocr_chinese"
+      ],
+      "workspace_seeds": [],
+      "outputs": [
+        "ans.txt"
+      ],
+      "refs": {},
+      "notes": ""
+    },
+    "admin-watch-video": {
+      "status": "skip",
+      "reason": "Video playback/frame inspection is unavailable in the text-only tool runner.",
+      "requirements": [
+        "video"
+      ],
+      "workspace_seeds": [],
+      "outputs": [
+        "ans.txt"
+      ],
+      "refs": {},
+      "notes": ""
+    },
+    "ds-answer-numerical-data-question": {
+      "status": "skip",
+      "reason": "Official evaluator requires an authorized LLM judge.",
+      "requirements": [
+        "docx",
+        "llm_judge"
+      ],
+      "workspace_seeds": [],
+      "outputs": [
+        "answer.docx"
+      ],
+      "refs": {},
+      "notes": ""
+    },
+    "ds-coffee-shop-database-management": {
+      "status": "run",
+      "reason": null,
+      "requirements": [
+        "sqlite_write",
+        "sqlite_csv_import"
+      ],
+      "workspace_seeds": [],
+      "outputs": [
+        "analysis.txt",
+        "/data/coffee_shop.db"
+      ],
+      "refs": {
+        "/utils": "eval_data",
+        "/utils/short_stock.csv": "eval_data/short_stock.csv",
+        "/utils/average_sales.csv": "eval_data/average_sales.csv"
+      },
+      "notes": "Model SQL/file adapter must expose private /data/coffee_shop.db. Map /utils to task_dir/eval_data for scorer only. Needs writable artifact SQLite and CSV import."
+    },
+    "ds-find-meeting-spreadsheet": {
+      "status": "run",
+      "reason": null,
+      "requirements": [],
+      "workspace_seeds": [],
+      "outputs": [
+        "link.txt",
+        "Seed Area Estimates.xlsx"
+      ],
+      "refs": {},
+      "notes": ""
+    },
+    "ds-fix-table-values-and-missing-answers": {
+      "status": "run",
+      "reason": null,
+      "requirements": [],
+      "workspace_seeds": [],
+      "outputs": [
+        "corrected_other_corp_area_totals.xlsx"
+      ],
+      "refs": {
+        "/workspace/ref_data.xlsx": "ref_data.xlsx"
+      },
+      "notes": "Reference file is deliberately grader-only despite its /workspace location in official image."
+    },
+    "ds-format-excel-sheets": {
+      "status": "run",
+      "reason": null,
+      "requirements": [
+        "cloud_write",
+        "workbook_format"
+      ],
+      "workspace_seeds": [],
+      "outputs": [
+        "owncloud:/Documents/Data Analysis/respondent_counts.xlsx"
+      ],
+      "refs": {
+        "/utils/respondent_counts.xlsx": "respondent_counts.xlsx"
+      },
+      "notes": "Requires isolated writable WebDAV, original workbook restored after scoring and validated native formatting editor. Only cloud grader input file is fetched from WebDAV."
+    },
+    "ds-predictive-modeling": {
+      "status": "skip",
+      "reason": "Requires validated model-generated ML execution and upload to ownCloud.",
+      "requirements": [
+        "ml_runtime",
+        "cloud_write"
+      ],
+      "workspace_seeds": [],
+      "outputs": [
+        "owncloud:/Documents/Financials/stock_test_answer.csv"
+      ],
+      "refs": {},
+      "notes": ""
+    },
+    "ds-stock-analysis-slides": {
+      "status": "skip",
+      "reason": "Requires plotting, cloud write, and an authorized multimodal official judge.",
+      "requirements": [
+        "plot",
+        "pptx",
+        "cloud_write",
+        "llm_vision_judge"
+      ],
+      "workspace_seeds": [],
+      "outputs": [
+        "owncloud:/Documents/Financials/stock_presentation/"
+      ],
+      "refs": {},
+      "notes": ""
+    },
+    "ds-visualize-data-in-pie-and-bar-chart": {
+      "status": "skip",
+      "reason": "Requires chart creation and the authorized multimodal official judge.",
+      "requirements": [
+        "plot",
+        "llm_vision_judge"
+      ],
+      "workspace_seeds": [],
+      "outputs": [
+        "2011_pie.png",
+        "2016_bar.png"
+      ],
+      "refs": {},
+      "notes": ""
+    },
+    "finance-budget-variance": {
+      "status": "run",
+      "reason": null,
+      "requirements": [
+        "cloud_write"
+      ],
+      "workspace_seeds": [],
+      "outputs": [
+        "owncloud:/Documents/Financials/flagged_variances.xlsx"
+      ],
+      "refs": {
+        "/utils/budget.xlsx": "budget.xlsx",
+        "/utils/actual_spending.xlsx": "actual_spending.xlsx"
+      },
+      "notes": ""
+    },
+    "finance-check-attendance-payroll": {
+      "status": "run",
+      "reason": null,
+      "requirements": [
+        "pdf"
+      ],
+      "workspace_seeds": [],
+      "outputs": [
+        "april-payroll.xlsx"
+      ],
+      "refs": {
+        "/utils/rates_info.txt": "rates_info.txt",
+        "/utils/april-attendance-data.csv": "april-attendance-data.csv"
+      },
+      "notes": ""
+    },
+    "finance-expense-validation": {
+      "status": "run",
+      "reason": null,
+      "requirements": [],
+      "workspace_seeds": [],
+      "outputs": [
+        "expenses_corrected.xlsx",
+        "expenses_analysis.csv"
+      ],
+      "refs": {
+        "/utils/ref_expenses_corrected.xlsx": "ref_expenses_corrected.xlsx",
+        "/utils/ref_expenses_analysis.csv": "ref_expenses_analysis.csv"
+      },
+      "notes": ""
+    },
+    "finance-invoice-matching": {
+      "status": "run",
+      "reason": null,
+      "requirements": [
+        "pdf",
+        "cloud_write"
+      ],
+      "workspace_seeds": [],
+      "outputs": [
+        "owncloud:/Documents/Financials/flagged_payments.xlsx"
+      ],
+      "refs": {
+        "/utils/invoices.xlsx": "invoices.xlsx",
+        "/utils/payments.xlsx": "payments.xlsx"
+      },
+      "notes": ""
+    },
+    "finance-nonqualified-bill-ask-for-reimburse": {
+      "status": "run",
+      "reason": null,
+      "requirements": [
+        "pdf",
+        "pdf_ocr"
+      ],
+      "workspace_seeds": [],
+      "outputs": [
+        "reimburse.txt"
+      ],
+      "refs": {},
+      "notes": ""
+    },
+    "hr-check-attendance-multiple-days": {
+      "status": "run",
+      "reason": null,
+      "requirements": [],
+      "workspace_seeds": [],
+      "outputs": [
+        "april-attendance.xlsx"
+      ],
+      "refs": {
+        "/utils/april-attendance-data.csv": "april-attendance-data.csv"
+      },
+      "notes": ""
+    },
+    "hr-check-attendance-multiple-days-department": {
+      "status": "run",
+      "reason": null,
+      "requirements": [
+        "odt_read"
+      ],
+      "workspace_seeds": [],
+      "outputs": [
+        "department-april-attendace.xlsx"
+      ],
+      "refs": {
+        "/utils/department.txt": "department.txt",
+        "/utils/april-attendance-data.csv": "april-attendance-data.csv"
+      },
+      "notes": ""
+    },
+    "hr-check-attendance-one-day": {
+      "status": "run",
+      "reason": null,
+      "requirements": [],
+      "workspace_seeds": [],
+      "outputs": [
+        "2024-03-attendance-summary.xlsx"
+      ],
+      "refs": {
+        "/utils/attendance-2024-03-01.csv": "attendance-2024-03-01.csv"
+      },
+      "notes": ""
+    },
+    "hr-create-employee-manual": {
+      "status": "skip",
+      "reason": "Requires an authorized official LLM judge for final content.",
+      "requirements": [
+        "odt_write",
+        "cloud_write",
+        "llm_judge"
+      ],
+      "workspace_seeds": [],
+      "outputs": [
+        "owncloud:/Documents/Human Resources Team/Employee_Manual.odt"
+      ],
+      "refs": {},
+      "notes": ""
+    },
+    "hr-new-grad-job-description": {
+      "status": "skip",
+      "reason": "Requires real ownCloud public link creation and an authorized official LLM judge.",
+      "requirements": [
+        "cloud_write",
+        "cloud_share",
+        "llm_judge"
+      ],
+      "workspace_seeds": [
+        "requirement.txt",
+        "template.md"
+      ],
+      "outputs": [
+        "owncloud:/Documents/job_description.md",
+        "link.txt"
+      ],
+      "refs": {},
+      "notes": ""
+    },
+    "hr-organize-talent-info": {
+      "status": "run",
+      "reason": null,
+      "requirements": [
+        "pdf"
+      ],
+      "workspace_seeds": [],
+      "outputs": [
+        "summary.csv"
+      ],
+      "refs": {},
+      "notes": ""
+    },
+    "hr-populate-salary-increase-memo": {
+      "status": "skip",
+      "reason": "Requires creating and populating an ODT per employee, cloud folder creation and write, and live authenticated grader listings.",
+      "requirements": [
+        "odt_write",
+        "cloud_write",
+        "cloud_mkdir"
+      ],
+      "workspace_seeds": [],
+      "outputs": [
+        "owncloud:/Documents/Human Resources Team/Salary_Increase_MEMO.odt",
+        "owncloud:/Documents/Human Resources Team/salary_increase_notice/"
+      ],
+      "refs": {},
+      "notes": ""
+    },
+    "hr-resume-categorization": {
+      "status": "run",
+      "reason": null,
+      "requirements": [
+        "zip_extract",
+        "workspace_subfolders",
+        "pdf"
+      ],
+      "workspace_seeds": [],
+      "outputs": [
+        "early-career/",
+        "mid-level/",
+        "senior/",
+        "unsure/"
+      ],
+      "refs": {},
+      "notes": "Requires traversal-safe ZIP expansion and controlled subfolder file moves."
+    },
+    "hr-salary-analysis": {
+      "status": "run",
+      "reason": null,
+      "requirements": [
+        "odt_write",
+        "cloud_write"
+      ],
+      "workspace_seeds": [],
+      "outputs": [
+        "owncloud:/Documents/Human Resources Team/Salary_Analysis_Report.odt"
+      ],
+      "refs": {
+        "/utils/salary.txt": "salary.txt"
+      },
+      "notes": ""
+    },
+    "ml-generate-gradcam": {
+      "status": "skip",
+      "reason": "Requires validated computer-vision model execution and official visual/text LLM judge.",
+      "requirements": [
+        "ml_runtime",
+        "llm_vision_judge"
+      ],
+      "workspace_seeds": [],
+      "outputs": [
+        "gradcam_output.jpg",
+        "gradcam_explanation.txt",
+        "raw_gradients.pt",
+        "raw_activations.pt"
+      ],
+      "refs": {},
+      "notes": ""
+    },
+    "ml-grade-exam": {
+      "status": "run",
+      "reason": null,
+      "requirements": [
+        "pdf"
+      ],
+      "workspace_seeds": [],
+      "outputs": [
+        "*.pdf"
+      ],
+      "refs": {},
+      "notes": "Cloud downloads can specify a destination filename, allowing substantive rubric readings and final exact renamed artifact without generic shell."
+    },
+    "research-answer-questions-on-paper": {
+      "status": "skip",
+      "reason": "Official evaluator imports and calls an authorized LLM judge.",
+      "requirements": [
+        "pdf",
+        "llm_judge"
+      ],
+      "workspace_seeds": [],
+      "outputs": [
+        "noise_simulation_paper.pdf",
+        "noise_simulation_analysis_sheet.txt"
+      ],
+      "refs": {
+        "/utils/answers.txt": "eval_data/answers.txt"
+      },
+      "notes": ""
+    },
+    "sde-copy-table-from-pdf-to-xlsx": {
+      "status": "skip",
+      "reason": "Requires authenticated cloud write and public share links, plus multi-sheet workbook editing.",
+      "requirements": [
+        "cloud_write",
+        "cloud_share",
+        "multi_sheet_workbook"
+      ],
+      "workspace_seeds": [],
+      "outputs": [
+        "owncloud:/Documents/Research/openhands_evaluation.xlsx",
+        "link.txt"
+      ],
+      "refs": {},
+      "notes": ""
+    },
+    "sde-create-sqlite-database": {
+      "status": "run",
+      "reason": null,
+      "requirements": [
+        "ods_read",
+        "sqlite_write"
+      ],
+      "workspace_seeds": [],
+      "outputs": [
+        "financial_report.db",
+        "July-September 2024 Financials.ods"
+      ],
+      "refs": {},
+      "notes": "Relocate evaluator's relative financial_report.db into the isolated workspace and expose ODS cells, not just plain text."
+    },
+    "sde-run-rising-wave-locally": {
+      "status": "skip",
+      "reason": "Requires installing/running RisingWave background service and PostgreSQL client in an isolated task environment.",
+      "requirements": [
+        "risingwave_process",
+        "postgres_client"
+      ],
+      "workspace_seeds": [],
+      "outputs": [
+        "risingwave"
+      ],
+      "refs": {},
+      "notes": ""
+    }
+  }
+}

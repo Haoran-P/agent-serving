@@ -1,0 +1,9 @@
+[
+  "/root/phr/outputs/m0-smoke/tac/qwen36-tac-turn30/qwen36-tac-env-repair/.artifact-worker-deps",
+  "/root/phr/outputs/m0-smoke/tac/qwen36-tac-turn30/worker-dependencies/owncloud/pptx310-deps",
+  "/root/phr/outputs/m0-smoke/tac/qwen36-tac-turn30/worker-dependencies/owncloud/python-deps",
+  "/root/phr/outputs/m0-smoke/tac/qwen36-tac-turn30/worker-dependencies/owncloud/odf-deps",
+  "/root/phr/outputs/m0-smoke/tac/qwen36-tac-turn30/worker-dependencies/owncloud/grader-deps",
+  "/root/phr/outputs/m0-smoke/tac/qwen36-tac-turn30/worker-dependencies/sab-wheels",
+  "/root/phr/outputs/m0-smoke/tac/qwen36-tac-turn30/worker-dependencies/rocketchat/python-deps"
+]
